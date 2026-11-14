@@ -6,7 +6,7 @@
 **A clean-room, modern C++/OpenGL engine that runs the original *Van Buren* (cancelled Fallout 3 by Black Isle Studios) tech demo
 straight from its own data files.**
 
-> Status: **v21 (2026-11-05)**, built with MSVC on Windows (66/66 targets) and verified with the original demo. Playable tech demo: menus, intro videos, character creation, 3D maps, real-time combat.
+> Status: **v22.4 (2026-11-14)**, built with MSVC on Windows (66/66 targets) and verified with the original demo. Playable tech demo: menus, intro videos, character creation, 3D maps, real-time combat.
 > Not affiliated with, endorsed by or sponsored by Bethesda Softworks, ZeniMax, Microsoft, Interplay or Black Isle Studios.
 
 ---
