@@ -74,7 +74,7 @@ build\F3VB.exe
 - `docs/CONFERENCIA_V21.txt`: every request/screenshot of this version and its status
 
 ## Roadmap (short)
-- **v22 (next):**
+- **v22 (v22 is finished in v22.4 release):**
   - in-game sounds and positional audio;
   - hostile NPC AI with script teams; weapons, ammo and action points from the demo data;
   - inventory and items, doors, map travel (Junktown <-> Vault);
