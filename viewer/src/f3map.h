@@ -14,16 +14,28 @@ using Vec3f = std::array<float, 3>;
 struct MapBlock { std::uint32_t nv = 0; std::vector<float> xyz, nrm; std::vector<std::uint8_t> rgba; std::vector<float> uv, lmuv; };
 // Lista de triangulos de um bloco com o MESMO material / pagina de lightmap / textura difusa (v2; no v1 os tres ficam 0).
 // material = indice 0-based em MapData::materials; page = 1-based na lista ".ctx" (0 = nenhuma); tex = 1-based na lista ".tga" (0 = nenhuma).
-struct MapTriList { std::uint32_t block = 0, material = 0, page = 0, tex = 0; std::vector<std::uint32_t> idx; };
+struct MapTriList {
+    std::uint32_t block = 0, material = 0, page = 0, tex = 0; std::vector<std::uint32_t> idx;
+    std::int32_t building = -1;   // v22.3: telhado / andar de cima do predio N (some com o jogador dentro); -1 = geometria normal
+};
+// v22.3: separa os telhados: triangulos com o centro dentro do contorno de um gatilho de predio (kind 3: entry = predio, todos os
+// vertices na altura do corte) e ACIMA dessa altura viram listas proprias com building = N (open-vanburen, GAME_DATA_FINDINGS "Building roofs")
+void map_split_roofs(struct MapData& m);
 struct MapMaterial { std::uint32_t id = 0; std::string name; std::uint8_t rgba[4] = {255, 255, 255, 255}; std::string blend, surface; std::uint32_t flags = 0; };
-struct MapEntity { std::string kind, prototype, instance, name, script, skin; Vec3f pos{}; float yaw = 0; };
+struct MapEntity {
+    std::string kind, prototype, instance, name, script, skin; Vec3f pos{}; float yaw = 0;
+    // v22.2: EEOV decodificado por inteiro (layout do open-vanburen, MIT): variaveis publicas do script (p_<nome> = valor) e lista de itens
+    // (o que o container/criatura carrega; os .veg sao efeitos presos a entidade). So existem na memoria (build_map), nao no .f3map.
+    std::vector<std::pair<std::string, std::int32_t>> vars;
+    std::vector<std::string> items;
+};
 struct MapNavNode { std::uint8_t kind = 0; Vec3f pos{}; std::vector<std::uint8_t> links; };
 struct MapEntry { std::uint8_t id = 0; std::vector<Vec3f> pos; std::vector<float> angles; };
 struct MapTrigger { std::uint8_t kind = 0; std::string target; std::int32_t entry = -1; std::vector<Vec3f> pts; };   // 0 regiao, 1 script, 2 viagem, 3 vinculo
 struct MapPath { std::string name; std::vector<Vec3f> pts; };
 struct MapSound { std::string name; Vec3f pos{}; std::string sound; };
 struct MapMarker { Vec3f pos{}; std::string icon; std::uint32_t text_id = 0; };
-struct MapEffect { std::string name; Vec3f pos{}; std::string effect; };
+struct MapEffect { std::string name; Vec3f pos{}; std::string effect; float yaw = 0; };   // v22.3: yaw (o f32 depois da posicao)
 struct MapWater { Vec3f pos{}; std::string texture; };
 struct MapLight { std::uint32_t type = 0; Vec3f color{}, pos{}, dir{}; };
 

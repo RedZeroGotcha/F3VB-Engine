@@ -132,10 +132,15 @@ std::unique_ptr<ScriptInstance> ScriptInstance::from_file(const std::string& pat
 // ------------------------------------------------------------------------------------------------ dialogo
 std::string DialogSession::node_name() const { return s_.host->nodes().empty() ? std::string() : s_.host->nodes().back().name; }
 
+namespace { std::string g_charname = "Vault Dweller"; std::map<std::string, std::string> g_tokens; }
+void set_text_tokens(std::map<std::string, std::string> t) { g_tokens = std::move(t); }
+void set_text_charname(const std::string& n) { if (!n.empty()) g_charname = n; }
 std::string strip_color_codes(const std::string& s, std::int32_t& color) {
     std::string out;
     color = -1;
     for (std::size_t i = 0; i < s.size(); ++i) {
+        if (s[i] == '<' && s.compare(i, 10, "<CHARNAME>") == 0) { out += g_charname; i += 9; continue; }
+        if (s[i] == '<') { const std::size_t e = s.find('>', i); if (e != std::string::npos) if (const auto it = g_tokens.find(s.substr(i + 1, e - i - 1)); it != g_tokens.end()) { out += it->second; i = e; continue; } }
         if (s[i] == '{' && i + 2 < s.size() && (s[i + 1] == 'c' || s[i + 1] == 'C')) {
             const std::size_t e = s.find('}', i);
             if (e != std::string::npos && e > i + 2) {
@@ -144,6 +149,8 @@ std::string strip_color_codes(const std::string& s, std::int32_t& color) {
                 if (digits && e - i - 2 <= 10) { color = static_cast<std::int32_t>(std::stoll(s.substr(i + 2, e - i - 2)) & 0x00FFFFFF); i = e; continue; }
             }
         }
+        // v22.3: etiqueta de desenvolvimento esquecida no .stf ("...enough power.<GV_Jake>", texto 668): o jogo nao mostra
+        if (s[i] == '<' && s.compare(i, 4, "<GV_") == 0) { const std::size_t e = s.find('>', i); if (e != std::string::npos && e - i < 40) { i = e; continue; } }
         out.push_back(s[i]);
     }
     return out;

@@ -1,0 +1,100 @@
+F3VB Engine v23.1 - CONFERENCIA (o que foi pedido no v23 e no v23.1 e o que foi feito, item por item)
+=====================================================================================================
+Pedidos: v23 (14/11 16:52, 14/11 21:36, 17/11 20:40), v23.1 (18/11 19:30) e 19/11 18:50 (com F3spawn.webp, o print do original e o
+print do app). Legenda: [FEITO] = feito e testado aqui; [PARCIAL] = parte feita (o que falta esta escrito); [NAO] = nao feito (motivo);
+[NO APARELHO] = feito e testado aqui, falta a sua confirmacao no PC/celular (placa de video de verdade, controle de verdade, POCO F7).
+
+TESTES DOS BINARIOS FINAIS DO v23.1
+- Autoteste completo (104 itens cada) nas 6 combinacoes, com os binarios finais: TODOS "TUDO OK (0 falhas)".
+    Linux  OpenGL 4.6 (Mesa, contexto 4.5)  docs/AUTOTESTE_LINUX_GL46_V23_1.txt
+    Linux  OpenGL ES 3.2 (o caminho do Android)  docs/AUTOTESTE_LINUX_GLES32_V23_1.txt
+    Linux  Vulkan 1.4  docs/AUTOTESTE_LINUX_VULKAN_V23_1.txt
+    Windows (wine) OpenGL 4.6  docs/AUTOTESTE_WINE_GL46_V23_1.txt
+    Windows (wine) Vulkan  docs/AUTOTESTE_WINE_VULKAN_V23_1.txt
+    Windows (wine) Direct3D 12 (vkd3d)  docs/AUTOTESTE_WINE_D3D12_V23_1.txt
+  Itens novos no autoteste do v23.1: controle (9), Eyebot (4), gerador + computador (3), municao (3), morte com queda (o HUD aparece
+  nos prints de todos os passos, canto superior direito).
+- Vulkan com a camada de validacao da Khronos (VK_LAYER_KHRONOS_validation): 0 mensagens no autoteste inteiro.
+- Testes de unidade: test_v23_1 (novo: backends pelo mock + controle, 45 ok), test_world (sequencia do Vault, 0 erros da VM), test_core,
+  test_f3map, test_v12, test_v20, test_v21, test_v23, test_script, test_ui, test_vfx, test_walk, test_ragdoll, test_bink: todos OK.
+  F3VBCheck --tudo: RESULTADO OK.
+- Android: os 52 fontes da libf3vb.so compilados como Android e linkados com --no-undefined: OK.
+- Windows: F3VB.exe, F3VBCheck.exe, F3VBMapViewer.exe, F3VBUiPreview.exe sem NENHUM aviso de compilacao (-Wall -Wextra). O F3VB.exe nao
+  depende de d3d12/vulkan/xinput no link (carrega na hora): abre em qualquer Windows e escolhe a API que existir.
+- AppImage: aberto com --vulkan aqui (Vulkan 1.4, llvmpipe).
+- Sem dados do jogo no projeto (scripts/verificar_sem_assets.py: OK).
+- O que NAO deu para testar aqui: placa de video de verdade (aqui e llvmpipe/emulacao), controle de verdade, o seu POCO F7.
+
+=====================================================================================================
+PARTE 1 - O QUE FICOU PENDENTE NO v23 (docs/CONFERENCIA_V23.txt) E COMO ESTA AGORA
+ Os itens 1-4, 6-8 e 10-13 do v23 ja estavam [FEITO] (ver docs/CONFERENCIA_V23.txt) e continuam funcionando (autoteste).
+ 5. [FEITO] (era PARCIAL) "Adicionar a maioria no v23 quando estiver bem analisado". O que faltava:
+    - rastros (trails) dos .veg: [FEITO] 34 efeitos usam (faiscas, tracantes, capsulas, explosoes); desenhados (ANALISE_V23_1 sec. 6);
+    - luzes vermelhas sobre as portas do Vault / luzes do mapa: [FEITO] as luzes do mapa iluminam em tempo real (luzes pontuais) e o
+      sol faz sombra (item 4 da parte 2);
+    - cabeca recebendo a tinta da selecao: [FEITO] conferido no print (Frank e o Eyebot inteiros em ciano);
+    - animacoes de equipar/derrubado: [FEITO] (item 1 da parte 2);
+    - tamanho do fogo do carro/tocha comparado ao print: [PARCIAL] sem um print novo do original para medir; fica a hipotese do v23
+      (docs/FALTA_NO_JOGO.md secao 8).
+ 9. [NAO, com alternativa FEITA] (igual ao v23) configuracoes dentro do executavel: impossivel nos 3 sistemas (ANALISE_V23 sec. 7);
+    a tela de pre-configuracao grava tudo sozinha.
+
+=====================================================================================================
+PARTE 2 - PEDIDO DE 18/11 19:30 (v23.1)
+ 1. [FEITO] "Animacoes completas (humanos, NPCs, criaturas...)".
+    - 13 papeis novos (eram 16, agora 29): derrubado, no chao, levantar, andar/correr ferido, golpe multiplo, recarregar, sacar, guardar,
+      arremessar, atordoado, tremendo (pane), em pe. O jogador acha 27 dos 29 (autoteste).
+    - Morte: cai (Knock) e depois morre; golpe forte (>= 40% da vida) derruba e ele levanta; ferido andando/correndo.
+    - Criaturas: os mesmos papeis com os nomes delas (o Eyebot usa ProneB_Una_Twitch em pane e ProneB_1H_to_Com para levantar).
+    - A arma na mao troca o boneco do jogador (modelo WP_* e animacoes Una/1H/2HH); sacar/guardar ao trocar.
+ 2. [FEITO] "...a porta grande do Vault": o modelo DS_Vault13_Doors{2}MainDoor existe, mas NENHUM mapa da demo coloca essa entidade (so
+    o navegador de objetos a mostra). A porta do Vault que se abre no jogo (pelo console da Mesa) abre com animacao e som (autoteste).
+ 3. [FEITO] "Scripts e efeitos de luz": scripts conferidos no jogo (sequencia inteira do Vault: porta trancada, Eyebot, gerador,
+    computador do suporte de vida); 2 erros achados e corrigidos (heap da VM nao zerado no GetUsableSkills; objetos "feridos").
+    Efeitos de luz: luzes do mapa e dos .veg iluminam em tempo real. "natives sem efeito chamadas pelos scripts: nenhuma".
+ 4. [FEITO] [NO APARELHO] "PBR e sombras em tempo real no lugar das pre-renderizadas, com luz de verdade": sol (ou sol padrao nos mapas
+    abertos), luzes pontuais, ambiente, sombra por mapa de sombra (2048). Exposicao por mapa calibrada pelo lightmap do original.
+    Opcoes: Lighting=realtime|original, Shadows. Nos 4 backends.
+ 5. [FEITO] [NO APARELHO] "Vulkan em todas as plataformas, DX12 so no Windows (OpenGL 4.6 e DX12 as do Windows); Metal depois".
+    - Windows: OpenGL 4.6, Vulkan, Direct3D 12. Linux: OpenGL 4.6, OpenGL ES 3.2, Vulkan. Android: OpenGL ES 3.2, Vulkan.
+    - Vulkan com a camada de validacao da Khronos: 0 mensagens. DX12 testado pelo wine (vkd3d). Metal: [NAO] (fica para depois, como pedido).
+ 6. [FEITO] [NO APARELHO] "Gamepad em todas as plataformas, mapeado como os controles do jogo, e testado": XInput / evdev / Android;
+    mapa em docs/CONTROLE.md; testado pelo test_v23_1 (leitura e zona morta, layouts Xbox e PlayStation) e pelo passo 11 do autoteste
+    (botoes injetados: cursor, inventario, zoom, andar, modo de ataque). Falta testar com um controle de verdade.
+ 7. [FEITO] [NO APARELHO] "O logo do .exe no AppImage e no APK": f3vb_256.png do mesmo icone do .exe -> icone do AppImage (.DirIcon),
+    icone da janela no Linux (_NET_WM_ICON) e ic_launcher do APK (mipmap-mdpi..xxxhdpi).
+ 8. [FEITO] "Fazer tudo que faltou do v23": parte 1 acima + docs/FALTA_NO_JOGO.md secao 8 (o que sobra esta listado la).
+
+=====================================================================================================
+PARTE 3 - PEDIDO DE 19/11 18:50
+ 1. [FEITO] "Termine tudo que ainda falta": partes 1 e 2. O que ainda sobra (mapa da area, fogo medido com print, troca com NPC,
+    turnos) esta em docs/FALTA_NO_JOGO.md secao 8, com o motivo.
+ 2. [FEITO] [NO APARELHO] "Suporte a teclado no Android tambem, alem do gamepad": teclado fisico (letras, numeros, teclado numerico,
+    Delete, setas, Esc...) e mouse (mover, botoes esquerdo/direito/meio, roda).
+ 3. [FEITO] "Essa camera do jogo original com aparencia mais escura": CameraStyle=original (padrao): quase de cima (38,5 graus) e campo
+    largo (8,5), como o F3spawn.webp; Darkness=original (padrao): so clareia em volta do jogador (raio 32 + 6 suave, chao 0,1).
+ 4. [FEITO] "No launcher poder mudar o tipo de camera, escuridao do jogo e etc": Camera (original / f3vb), Escuridao (original / media /
+    clara / desligada), Luz (tempo real / original), Sombras, HUD, Controle e velocidade do cursor do controle.
+ 5. [FEITO] "Animacoes, efeitos de sons e graficos todos completos": parte 2 item 1; passos com som E efeito (pegada + poeira); rastros;
+    telhado esmaecendo; avisos na tela Feedback.int do original; municao/recarga com animacao.
+ 6. [FEITO] "O eyebot naquela sala do vault ... selecao azul no corpo e animacao de eletronico pifando, tipo um robo moribundo":
+    - deitado tremendo em laco (CR_FloatingEyeBot_ProneB_Una_Twitch_01, pelo A_PlayAnim do script) - antes ficava congelado;
+    - efeito FX_State_FloatingEyeBot_Broken_01: raio branco piscando + faiscas azuis com rastro + som (antes o efeito era apagado);
+    - mouse em cima: tinta ciano no corpo + discos (print autoteste_9_eyebot_pane.bmp).
+ 7. [FEITO] "Conserto de objetos danificados no Vault, o que inclui o eyebot": Mechanics - Repair no Eyebot (ele levanta: "You
+    successfully repair the damaged eyebot." / "SYSTEMS CHECK ... PASS") e no gerador (fumaca -> gerador ligado; o computador passa a
+    ligar o suporte de vida: "You successfully activate the vault's life support system."). Containers trancados: a demo nao tem.
+ 8. [FEITO] "Ver os scripts, animacoes, efeitos em tudo": ANALISE_V23_1.md (scripts desmontados, .veg lidos campo a campo).
+ 9. [FEITO] "Sempre vigiar o que falta e fez no passo a passo": lista de tarefas mantida; este arquivo.
+10. [FEITO] [NO APARELHO] "HUD no canto superior direito (3 plataformas): API grafica, FPS, uso de RAM, versao (Linux/Android/Windows),
+    nome da GPU": ex. no teste "OpenGL 4.5 / FPS: 6 / 1.1/7.8GB / Linux / llvmpipe (LLVM 20.1.2, 256 bits)" (a maquina de teste nao
+    tem placa de video; no seu PC aparece a sua). PerfHud=1/0 e opcao no launcher.
+11. [FEITO] "Finalize o v23.1 e me diga se fez e analisou e adicionou tudo": este arquivo + docs/CHANGELOG.md + pacotes.
+
+=====================================================================================================
+PACOTES (pasta nova F:\F3VB Engine\M1\f3vb_23_1_zip\, nomes unicos, nada sobrescrito)
+- f3vb-starter-v23.1.zip            projeto inteiro (codigo, docs, Android, testes), sem dados do jogo nem binarios
+- f3vb-v23.1-exe-teste.zip          F3VB\F3VB.exe (+ F3VBCheck.exe, F3VBVideo32.exe, lang\, licencas\) + esta conferencia
+- F3VB_Engine-v23.1-x86_64.AppImage Linux (um binario: OpenGL 4.6 / ES 3.2 / Vulkan; --gl --gles --vulkan forcam a API)
+- CONFERENCIA_V23_1.txt             este arquivo
+O APK nao vai pronto (precisa do NDK/Gradle do seu PC): android\ no starter, com versionCode 26 / versionName 0.23.1 e o icone novo.

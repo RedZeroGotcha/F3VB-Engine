@@ -1,0 +1,250 @@
+# F3VB Engine v22 - traducao pt-BR dos textos de INTERFACE do English.stf da demo (id 1-based <TAB> texto em UTF-8).
+# So o texto traduzido fica aqui (feito para o projeto); o English.stf original nunca e alterado nem copiado.
+# Linhas sem traducao ficam em ingles. Dialogos: mesmo formato, a acrescentar (ver docs/PLANO_V22.md).
+1	Um Jogador
+2	Multijogador
+7	Nenhum
+8	Padrão
+10	CANCELAR
+11	SIM
+12	NÃO
+15	Opções
+16	Sair
+19	Continuar
+24	IDADE
+26	MULHER
+31	PRONTO
+41	M.Ruim
+42	Ruim
+43	Fraco
+44	Razoável
+45	Médio
+46	Bom
+47	M.Bom
+57	Carisma
+70	Perícias são conhecimento aprendido. Elas aumentam com a experiência ou com eventos especiais durante o jogo. Quanto maior o nível da perícia, melhor você é nela.
+74	Opções
+79	Perícias de Combate
+80	Perícias de Diplomacia
+81	Perícias de Ciência
+82	Perícias Furtivas
+83	Armas de Fogo
+84	Corpo a Corpo
+85	Desarmado
+86	Comércio
+87	Persuasão
+88	Enganação
+89	Mecânica
+90	Medicina
+91	Sobrevivência
+92	Ciência
+93	Segurança
+94	Furtividade
+95	Roubo
+100	FO
+102	RE
+103	CA
+106	SO
+108	Sobreviv.
+110	Bal:
+112	Elét:
+113	Cabeça:
+114	PEM:
+115	Calor:
+117	Corpo:
+118	Mão1:
+119	Dano:
+120	Munição:
+121	Alcance:
+122	Mão2:
+123	Peso Total:
+124	CABEÇA
+125	CORPO
+126	MÃO1
+127	MÃO2
+150	ORDENAR
+151	TIPO
+152	PESO
+153	QTD.
+159	Brutamontes
+160	Dependente Químico
+161	Vida Limpa
+162	Tiro Rápido
+163	Criança Selvagem
+164	Delicadeza
+165	Talentoso
+166	Boa Índole
+167	Metabolismo Rápido
+169	Notívago
+170	Uma Mão
+171	Um em um Milhão
+172	Ameaça Vermelha
+173	Habilidoso
+174	Corpo Pequeno
+192	Corpo
+193	Cor da Pele
+194	Cabelo
+196	Cor do Cabelo
+233	Rabo de Cavalo
+246	Bigode
+257	Inventário
+258	Pip-Boy
+259	Usar Perícia
+260	Personagem
+261	JOGADOR
+262	VIDA
+263	FADIGA
+264	ESQUIVA
+265	Estatísticas Derivadas
+266	Pontos de Ação
+267	Carga Máxima
+268	Sequência de Combate
+269	Chance de Crítico
+270	Esquiva
+271	Taxa de Cura
+272	Dano Corpo a Corpo
+273	Alcance de Percepção
+274	Taxa de Vantagens
+275	Taxa de Perícias
+276	Alcance de Arremesso
+277	Resistências
+278	Biológica
+279	Clarão
+280	Radiação
+281	Vida
+327	Nome
+332	DESARMADO
+334	3PA
+379	ABRIR BANDEJA DE HOLODISCO
+380	HARDWARE DE EXPANSÃO:
+381	DATA:
+382	HORA:
+383	ALARME
+384	TAREFAS
+385	MAPAS
+387	LIG
+388	DESL
+390	DESPERTADOR
+391	Vida: %d/%d
+392	Descansar dez minutos
+393	Descansar trinta minutos
+394	Descansar uma hora
+395	Descansar duas horas
+396	Descansar três horas
+397	Descansar quatro horas
+398	Descansar cinco horas
+399	Descansar seis horas
+400	Descansar até de manhã (06:00)
+401	Descansar até o meio-dia (12:00)
+402	Descansar até a noite (22:00)
+403	Descansar até a meia-noite (00:00)
+404	Descansar até curar
+405	Descansar até o grupo curar
+406	DESCANSAR PELO TEMPO ESCOLHIDO
+407	(Até %02d:%02d)
+408	ÁREA:
+409	NOVA NOTA
+410	EDITAR NOTA
+411	APAGAR NOTA
+412	APROXIMAR
+413	AFASTAR
+414	MAPA:
+416	MAPA INTEIRO
+417	HOLODISCOS:
+418	ARQUIVO DE VÍDEO:
+419	TOCAR VÍDEO ESCOLHIDO
+430	PONTOS DE AÇÃO
+527	Vídeo
+528	Jogo
+529	Teclas
+530	Carregar/Salvar
+531	Difícil
+532	Dificílimo
+533	Dificuldade do Jogo
+534	Mensagens de Combate
+535	Detalhadas
+536	Resumidas
+537	Afeta a velocidade do jogador
+538	(só por turnos)
+539	Dificuldade do Combate
+540	Nível de Violência
+541	Destacar Alvo
+542	Modo de Combate
+543	Mínimo
+544	Máximo
+545	Banho de Sangue
+546	Desligado
+547	Ligado
+548	Só ao Mirar
+549	Por Turnos
+550	Tempo Real
+551	Perguntar
+552	Provocações em Combate
+553	Filtro de Linguagem
+554	Correr
+555	Sempre
+556	Legendas
+557	Destacar Itens
+558	PREFERÊNCIAS DO JOGO
+559	Velocidade do Combate
+560	Mais Lenta
+561	Mais Rápida
+562	Tempo do Texto
+563	Volume
+564	Baixo
+565	Alto
+566	Volume Geral
+567	Volume de Música/Vídeo
+568	Volume dos Efeitos
+569	Volume das Falas
+570	Taxa de Amostragem
+571	11 kHz
+572	22 kHz
+573	44 kHz
+574	Sensibilidade do Mouse
+578	PEM
+580	Calor
+589	Monitor Principal
+590	Resolução Principal
+595	Cores (Principal)
+599	Brilho (Principal)
+600	Mais Escuro
+601	Mais Claro
+602	Monitor Secundário
+603	Resolução Secundária
+604	Cores (Secundário)
+605	Brilho (Secundário)
+606	Filtro Bilinear
+607	Texturas de Detalhe
+608	Detalhe dos Efeitos
+609	Baixo
+610	Alto
+611	Tela Cheia
+612	Janela
+613	Cheia
+614	Permitir Refoco
+615	Sim
+616	Não
+617	Detalhe das Texturas
+618	Tipo de Sombra
+619	Projetada
+620	Volumétrica
+621	Luzes Dinâmicas
+623	OPÇÕES DE VÍDEO
+624	Cor dos Aliados
+625	Cor dos Inimigos
+626	Espaço
+627	Alternar Modo de Ataque
+628	OPÇÕES DE TECLAS
+629	PADRÃO
+632	CARREGAR
+633	SALVAR
+634	APAGAR
+635	CARREGAR JOGO / SALVAR JOGO
+661	ESPAÇO DE JOGO
+1837	Barba
+2403	Limiares de Dano
+2404	Balística
+2405	Elétrica
+2406	Cabeça
+2407	Corpo

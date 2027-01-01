@@ -9,6 +9,7 @@
 //  - Semantica dos argumentos e PROVISORIA (deduzida dos nomes e de scripts reais); ver docs/NATIVES.md.
 #pragma once
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <random>
 #include <string>
@@ -62,6 +63,10 @@ public:
     std::map<std::string, int> unimplemented_calls() const;
 
     std::int32_t self_id = 1000;
+    // v22.1: ponte para o MUNDO do jogo. Natives que nao sao da VM/dialogo (LockDoor, IsLocked, FindEntity, A_PlayAnim, DisplayStringRef,
+    // GetCurrentHP, AttachSound...) chamam esta funcao, se existir: nome, argumentos (celulas) e a maquina (para ler textos).
+    // Devolve true se tratou (e o valor em ret); false = continua "somente log".
+    std::function<bool(const std::string& name, const std::vector<std::int32_t>& args, f3vb::amx::Machine& m, std::int32_t& ret)> world;
     std::map<std::int32_t, std::int32_t> globals;
 
     static float as_float(std::int32_t c);

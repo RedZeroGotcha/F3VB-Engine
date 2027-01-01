@@ -85,7 +85,7 @@ static Bytes make_map() {
     b.clear(); s16(b, "00_04_Tutorial_Vault.map"); b.push_back(1); b.push_back(1); chunk(m, "ETTR", 1, b);
     return m;
 }
-static Bytes make_rle() {      // 4 x 2 celulas: linha 0 = 2 x 5 + 2 x vazio; linha 1 = 4 x 11
+static Bytes make_rle() {      // v22 (formato do open-vanburen): 4 x 3 celulas: linha 0 = 4 x vazio; linha 1 = 2 x 5 + 2 x vazio; linha 2 = 4 x 11
     Bytes r;
     le(r, 4, 4); le(r, 3, 4); le(r, 4, 4); r.push_back(0x2F);
     le(r, 2, 4); r.push_back(5); le(r, 2, 4); r.push_back(0x2F); le(r, 4, 4); r.push_back(11);
@@ -133,6 +133,24 @@ static void test_vfs(const fs::path& tmp) {
     CHECK(v.read("Mainmenu", RT_INT, out) && out.size() == 8 && out[0] == 'G');
     CHECK(e && v.where(*e) == "Interface.grp#0");
     CHECK(v.find_lump("maps", 1) && v.find_lump("maps", 1)->type == RT_RLE);
+    // v23: mods (arquivos soltos por cima da demo): substitui pelo nome+tipo, acrescenta recurso novo, o ultimo mod ganha
+    {
+        const fs::path m1 = tmp / "mods" / "Mod Um" / "sub", m2 = tmp / "mods" / "Mod Dois";
+        fs::create_directories(m1); fs::create_directories(m2);
+        write(m1 / "F3_Logo.tga", Bytes{1, 2, 3});
+        write(m1 / "Novo.int", Bytes{'N'});
+        write(m1 / "leia-me.txt", Bytes{'x'});                // extensao que a demo nao usa: ignorada
+        write(m2 / "f3_logo.tga", Bytes{9, 9});
+        CHECK(v.add_mod((tmp / "mods" / "Mod Um").string(), "Mod Um") == 2);
+        CHECK(v.read("f3_logo", RT_TGA, out) && out == (Bytes{1, 2, 3}));
+        CHECK(v.read("novo", RT_INT, out) && out == (Bytes{'N'}));
+        CHECK(v.read("Mainmenu", RT_INT, out) && out.size() == 8);   // o resto continua vindo da demo
+        CHECK(v.add_mod(m2.string(), "Mod Dois") == 1);
+        CHECK(v.read("f3_logo.bmp", RT_TGA, out) && out == (Bytes{9, 9}));
+        CHECK(v.mods().size() == 2 && v.find("f3_logo", RT_TGA)->mod == 1 && v.where(*v.find("f3_logo", RT_TGA)).rfind("mod Mod Dois", 0) == 0);
+        CHECK(v.open_demo(droot, err) && v.mods().empty() && v.read("f3_logo", RT_TGA, out) && out == tga);   // reabrir tira os mods
+        e = v.find("F3_LOGO.tga");
+    }
     // pasta errada: explica o motivo, nunca aceita
     CHECK(!is_demo_dir((tmp / "nao_existe").string(), why) && !why.empty());
     fs::create_directories(tmp / "vazia");
@@ -164,7 +182,7 @@ static void test_vfs(const fs::path& tmp) {
     }
     CHECK(m.entries.size() == 1 && !m.entries.empty() && m.entries[0].id == 1 && m.entries[0].pos[0][0] == 4.f);
     CHECK(m.triggers.size() == 1 && !m.triggers.empty() && m.triggers[0].kind == 2 && m.triggers[0].target == "00_04_Tutorial_Vault.map" && m.triggers[0].entry == 1);
-    CHECK(m.grid_w == 4 && m.grid_rows == 2 && m.grid.size() == 8 && m.grid[0] == 5 && m.grid[2] == 0x2F && m.grid[7] == 11);
+    CHECK(m.grid_w == 4 && m.grid_rows == 3 && m.grid.size() == 12 && m.grid[0] == 0x2F && m.grid[4] == 5 && m.grid[6] == 0x2F && m.grid[11] == 11);
     CHECK(m.blocks.empty() && m.triangle_count() == 0);
     // .map quebrado: erro com mensagem
     MapData m2;

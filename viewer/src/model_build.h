@@ -48,7 +48,7 @@ F3MFile build_model(const B3dModel& model, const std::string& name, const std::v
 // v20: escala da malha em relacao ao esqueleto. Quase todos os modelos tem a malha 10,24x maior que o esqueleto (kMeshScale),
 // mas os B3D antigos ("not re-converted", como avisa o log da demo; ex.: IT_MainMenu_boxcar, o vagao do menu) ja estao na
 // escala do esqueleto (1.0). Escolhe o valor que deixa o tamanho da malha mais perto do tamanho do esqueleto na pose de bind.
-double guess_mesh_scale(const B3dModel& model, const std::vector<RawJoint>& joints);
+double guess_mesh_scale(const B3dModel& model, const std::vector<RawJoint>& joints, bool static_scenery = false);   // v23.6: static_scenery = porta/prop (nao arma na mao nem personagem)
 
 // Grava no formato F3M1 (o mesmo do tools/py/f3vb/f3m.py), para conferencia e cache.
 std::vector<std::uint8_t> save_f3m(const F3MFile& f);

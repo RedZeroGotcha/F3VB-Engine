@@ -23,11 +23,15 @@ bool tri_height(const float* a, const float* b, const float* c, float x, float z
 }  // namespace
 
 void Ground::build(const MapData& m, float cell) {
-    tris_.clear(); cells_.clear();
+    tris_.clear(); cells_.clear(); col_.clear(); col_w_ = col_h_ = 0;
     cell_ = cell;
+    // grade .col: so se o tamanho bate com a area do mapa (8 mapas de teste da demo trazem uma grade velha de outro tamanho)
+    if (!m.grid.empty() && m.grid_w > 0 && m.grid_rows > 0 && m.grid.size() == static_cast<std::size_t>(m.grid_w) * m.grid_rows) {
+        col_ = m.grid; col_w_ = m.grid_w; col_h_ = m.grid_rows; col_x0_ = m.origin[0]; col_z0_ = m.origin[1];
+    }
     x0_ = z0_ = 1e30f; x1_ = z1_ = -1e30f;
     for (const MapTriList& tl : m.tris) {
-        if (tl.block >= m.blocks.size()) continue;
+        if (tl.block >= m.blocks.size() || tl.building >= 0) continue;     // v22.3: telhado nao e chao (e o clique atravessa)
         if (tl.material < m.materials.size()) {
             const MapMaterial& mt = m.materials[tl.material];
             if (mt.blend == "ALPHABLEND") continue;                       // vidro, fumaca, sombra pintada: nao e chao
@@ -46,6 +50,10 @@ void Ground::build(const MapData& m, float cell) {
             tris_.push_back(t);
             for (const float* q : p) { x0_ = std::min(x0_, q[0]); x1_ = std::max(x1_, q[0]); z0_ = std::min(z0_, q[2]); z1_ = std::max(z1_, q[2]); }
         }
+    }
+    if (!col_.empty()) {
+        const float ew = 2.f * (x1_ - x0_), eh = 2.f * (z1_ - z0_);
+        if (std::fabs(ew - static_cast<float>(col_w_)) > 0.15f * ew + 8.f || std::fabs(eh - static_cast<float>(col_h_)) > 0.15f * eh + 8.f) col_.clear();
     }
     if (tris_.empty()) return;
     nx_ = std::max(1, static_cast<int>(std::ceil((x1_ - x0_) / cell_)) + 1);
@@ -76,6 +84,12 @@ bool Ground::height(float x, float z, float ref, float& out) const {
     bool ok = false;
     float best = -1e30f;
     each_at(x, z, [&](float y) { if (y <= ref + kStepUp && y > best) { best = y; ok = true; } });
+    // v22.3: frestas entre triangulos (o asfalto quebrado do Junktown tem buracos de poucos centimetros na malha): procura chao a ate 0,6
+    // unidades em volta. Antes o passo caia na fresta, "nao havia chao" e o personagem travava ou ficava rodando (188 de 300 caminhos no teste).
+    if (!ok) {
+        static const float kOff[8][2] = {{0.3f, 0}, {-0.3f, 0}, {0, 0.3f}, {0, -0.3f}, {0.6f, 0}, {-0.6f, 0}, {0, 0.6f}, {0, -0.6f}};
+        for (const auto& o : kOff) each_at(x + o[0], z + o[1], [&](float y) { if (y <= ref + kStepUp && y > best) { best = y; ok = true; } });
+    }
     if (ok) out = best;
     return ok;
 }
@@ -84,6 +98,10 @@ bool Ground::top(float x, float z, float& out) const {
     bool ok = false;
     float best = -1e30f;
     each_at(x, z, [&](float y) { if (y > best) { best = y; ok = true; } });
+    if (!ok) {                                                                // v22.3: mesma tolerancia de frestas
+        static const float kOff[4][2] = {{0.4f, 0}, {-0.4f, 0}, {0, 0.4f}, {0, -0.4f}};
+        for (const auto& o : kOff) each_at(x + o[0], z + o[1], [&](float y) { if (y > best) { best = y; ok = true; } });
+    }
     if (ok) out = best;
     return ok;
 }
@@ -117,12 +135,35 @@ bool Ground::pick(const float o[3], const float d[3], float hit[3]) const {
     return false;
 }
 
+int Ground::col_value(float x, float z) const {
+    if (col_.empty()) return -1;
+    const int cx = static_cast<int>(std::floor((x - col_x0_) * 2.f)), cz = static_cast<int>(std::floor((z - col_z0_) * 2.f));
+    if (cx < 0 || cz < 0 || cx >= static_cast<int>(col_w_) || cz >= static_cast<int>(col_h_)) return -1;
+    return col_[static_cast<std::size_t>(cz) * col_w_ + static_cast<std::size_t>(cx)];
+}
+bool Ground::blocked_dynamic(float x, float z) const {
+    for (const Blocker& b : blockers_) {
+        const float dx = x - b.px, dz = z - b.pz;
+        const float lx = (b.c * dx - b.s * dz) / b.k, lz = (-b.s * dx - b.c * dz) / b.k;   // inversa de [[c,-s],[-s,-c]] (ela mesma)
+        if (lx >= b.x0 && lx <= b.x1 && lz >= b.z0 && lz <= b.z1) return true;
+    }
+    return false;
+}
+bool Ground::blocked(float x, float z) const {
+    if (blocked_dynamic(x, z)) return true;
+    if (!use_col || col_.empty()) return false;
+    const int v = col_value(x, z);
+    return v == 44 || v == 47;
+}
+
 bool Ground::walkable(float xa, float za, float ya, float xb, float zb, float* y_end) const {
     const float dx = xb - xa, dz = zb - za, dist = std::sqrt(dx * dx + dz * dz);
     const int n = std::max(1, static_cast<int>(dist / 0.5f));
     float y = ya;
+    bool inside = blocked(xa, za);                       // quem ja esta numa celula bloqueada (NPC encostado num objeto) pode sair dela
     for (int i = 1; i <= n; ++i) {
         const float f = static_cast<float>(i) / static_cast<float>(n);
+        if (blocked(xa + dx * f, za + dz * f)) { if (!inside) return false; } else inside = false;
         float gy;
         if (!height(xa + dx * f, za + dz * f, y, gy)) return false;
         if (gy < y - kStepDown) return false;
@@ -149,13 +190,15 @@ bool Ground::path(float sx, float sz, float sy, float tx, float tz, std::vector<
     gcost[key(si, sj)] = 0; ycell[key(si, sj)] = sy;
     open.push({si, sj, h(si, sj)});
     int expanded = 0;
-    std::int64_t goal = 0;
+    std::int64_t goal = 0, best = key(si, sj);
+    float best_h = h(si, sj);
     bool found = false;
     while (!open.empty() && expanded < max_nodes) {
         const Node n = open.top(); open.pop();
         const std::int64_t k = key(n.i, n.j);
         ++expanded;
         if (std::abs(n.i - ti) <= 1 && std::abs(n.j - tj) <= 1) { goal = k; found = true; break; }
+        if (h(n.i, n.j) < best_h) { best_h = h(n.i, n.j); best = k; }
         const float cy = ycell[k];
         const float cx = (static_cast<float>(n.i) + 0.5f) * g, cz = (static_cast<float>(n.j) + 0.5f) * g;
         for (int di = -1; di <= 1; ++di)
@@ -174,7 +217,10 @@ bool Ground::path(float sx, float sz, float sy, float tx, float tz, std::vector<
                 open.push({ni, nj, ng + h(ni, nj)});
             }
     }
-    if (!found) return false;
+    // v22.2: destino sem caminho (dentro de um objeto, na parede, numa ilha): vai ate o ponto alcancavel MAIS PERTO dele, em vez de
+    // nao fazer nada (era o "clico e ele nao anda")
+    const bool partial = !found;
+    if (partial) { if (best == key(si, sj) || best_h > h(si, sj) - g) return false; goal = best; }
     std::vector<std::int64_t> chain;
     for (std::int64_t k = goal; k != key(si, sj); k = from[k]) { chain.push_back(k); if (!from.count(k)) break; }
     std::reverse(chain.begin(), chain.end());
@@ -182,8 +228,13 @@ bool Ground::path(float sx, float sz, float sy, float tx, float tz, std::vector<
         const int i = static_cast<int>(k >> 32), j = static_cast<int>(static_cast<std::int32_t>(k & 0xffffffff));
         out.push_back((static_cast<float>(i) + 0.5f) * g); out.push_back((static_cast<float>(j) + 0.5f) * g);
     }
-    out.push_back(tx); out.push_back(tz);
-    return true;
+    if (!partial) {                                                       // o ultimo trecho ate o ponto exato, se ele for andavel
+        float ly = sy;
+        const std::size_t n = out.size();
+        const float lx = n >= 2 ? out[n - 2] : sx, lz = n >= 2 ? out[n - 1] : sz;
+        if (walkable(lx, lz, ly, tx, tz, nullptr)) { out.push_back(tx); out.push_back(tz); }
+    }
+    return !out.empty();
 }
 
 }  // namespace f3v

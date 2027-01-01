@@ -153,3 +153,28 @@ Especificação: `docs/specs/tre.md` ("Fluxo de índices em lotes").
 - **Sons da interface** (`RETAIL\Sounds\WAV_Audio`): `f3_button_down_01`, `f3_button_up_01`, `f3_messagebox_open`, `f3_messagebox_close`; ambiente `AMB_WindBlowing`; músicas `MA1_*`.
 - **`.8tre`:** os 12 bytes iniciais do `IDXS` são 6 `u16` do cabeçalho do primeiro lote; `C` = tamanho do antigo "lote inicial" em 60/60 nós (Mainmenu) e 339/339 (Junktown).
 - **Diálogo** (`00 Corporal Armstrong`): `RegisterReply(id, texto, ação RAn, destino RLn)`; a condição `RCn` é testada pela função de texto antes do registro; `RegisterNodeText(id)` = fala do NPC.
+
+## v22: medido na sandbox (demo original) e conferido com o open-vanburen
+- **`.rle`/`.col` (tipo 1700):**
+  - `u32 largura, u32 altura`, e cada linha em pares `(u32 repetições, u8 valor)`. O leitor do v15-v21 perdia a linha 0.
+  - 2 células por unidade; linha 0 = Z mínimo; origem = canto mínimo do octree.
+  - Valores 44 = objetos e veículos, 47 = bloqueado.
+  - Pontos de entrada do Junktown/Vault em célula bloqueada: 0 de 18. NPCs: 4 de 37 (encostados em objetos).
+  - Nas cavernas `04_*` e no abrigo `02_05`, 60-70% do chão do `.8tre` cai em célula "bloqueada": a grade não vale ali.
+- **Portas:** 13 protótipos `.DOR`. Os modelos têm o clipe `<modelo>_Open_In_01` (ex.: `DS_Vault13_Doors{1}Door01_Open_In_01`).
+  No Vault são 10 portas animadas, no Junktown 1 (`DS_Mesa_VEntrance`).
+- **Viagem:**
+  - Junktown: gatilho tipo 2 com 4 pontos em torno de (83, 30), para `00_04_Tutorial_Vault` entrada 1;
+  - Vault: em torno de (110, 144), para `00_03_Tutorial_Junktown` entrada 2;
+  - os pontos de entrada têm 6 posições (grupo).
+- **Esqueleto humano:** `Pelvis`, `Spine_1`, `Spine_2`, `Neck`, `Head`, `L/R Clavicle_1`, `UpperArm`, `Forearm`, `Hand`, `Thigh`, `Calf`, `Foot`.
+  Na pose, cabeça ao tornozelo ≈ 4,4-4,8 unidades. Logo 1 unidade ≈ 0,33-0,38 m para um humano de 1,8 m. O `height` da caixa de bind
+  (6,0) não serve para isso.
+- **Sons (113 `.wav`):**
+  - vozes no padrão do Fallout 1/2: `HMXXXX`/`HFXXXX` + `AO`/`AP` (dor) e `BA`/`BB`/`BD`/`BF`/`BG` (morte); `MAFEYE` (eyebot) com `AO`, `AP`, `BE`, `BF`, `BL`;
+  - passos `FX_Foot_Hum_{Asphalt,Carpet,Metal,Sand,Wood}_Base_01..04`.
+- **As 9 publics "com erro"** (10 Krieger: `N20`, `N21`, `NTA1_N20`, `NTA1_N21`, `RL1_N19`, `RL3_N17`, `RL5_N17`, `RL6_N17`; 13 Ike: `NTA2_N3`):
+  - rastreadas instrução a instrução;
+  - o próprio bytecode desequilibra a pilha. Exemplo, em `NTA1_N20`: `PUSH.C 7588`, `PUSH.C 0` (contagem 0 com 1 argumento), `SYSREQ.C 6`,
+    `STACK 4`, depois `PUSH.pri`, `PUSH.C 12`, `SYSREQ.C 8`, `STACK 16`: empurra 4 células e limpa 5;
+  - é código quebrado da época, que os diálogos nunca chamam.

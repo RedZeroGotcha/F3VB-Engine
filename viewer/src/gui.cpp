@@ -36,7 +36,11 @@ void GuiScreen::set_disabled(const std::string& n, bool v) { if (v) disabled_.in
 void GuiScreen::set_checked(const std::string& n, bool v) { if (v) checked_.insert(lower_ascii(n)); else checked_.erase(lower_ascii(n)); }
 void GuiScreen::set_hidden(const std::string& n, bool v) { if (v) hidden_.insert(lower_ascii(n)); else hidden_.erase(lower_ascii(n)); }
 void GuiScreen::set_text(const std::string& n, const std::string& t) { text_[lower_ascii(n)] = t; }
+void GuiScreen::set_text_color(const std::string& n, std::uint8_t r, std::uint8_t g, std::uint8_t b, std::uint8_t a) {
+    if (a == 0) text_color_.erase(lower_ascii(n)); else text_color_[lower_ascii(n)] = {r, g, b, a};
+}
 void GuiScreen::clear_text(const std::string& n) { text_.erase(lower_ascii(n)); }
+std::string GuiScreen::text_of(const std::string& n) const { const auto it = text_.find(lower_ascii(n)); return it == text_.end() ? std::string() : it->second; }
 void GuiScreen::set_image(const std::string& n, const std::string& t) { image_[lower_ascii(n)] = lower_ascii(t); }
 void GuiScreen::clear_image(const std::string& n) { image_.erase(lower_ascii(n)); }
 void GuiScreen::set_offset(const std::string& n, float dx, float dy) { woff_[lower_ascii(n)] = {dx, dy}; }
@@ -115,7 +119,12 @@ void GuiScreen::build_widget(const GuiWidget& w, const GuiResources& res, std::v
         const ButtonState s = state_of(&w);
         down = s == ButtonState::Down;
         checked = is_checked(&w);
-        if (s != ButtonState::Up) {
+        if (s == ButtonState::Selected && hover_brighten) {
+            // v22: realce sem o "filtro azulado" da imagem Selected do .int: a propria imagem do botao, somada clara e quente por cima
+            const std::size_t n0 = out.size();
+            build_frags(w, res, out, nullptr, false, ox, oy);
+            for (std::size_t i = n0; i < out.size(); ++i) { out[i].additive = true; out[i].rgba[0] = 92; out[i].rgba[1] = 84; out[i].rgba[2] = 60; out[i].rgba[3] = 255; }
+        } else if (s != ButtonState::Up) {
             const Skin* sk = res.skin ? res.skin(w.skin) : nullptr;
             if (sk && sk->has_state("button", state_name(s))) {
                 bool differs = false;
@@ -222,14 +231,23 @@ void GuiScreen::build_text(const GuiWidget& w, const GuiResources& res, std::vec
     if (it != text_.end()) txt = it->second;
     else if (w.text_id && res.text) txt = res.text(w.text_id);
     if (txt.empty() || w.text_rgba[3] == 0) return;
-    const float px = font_px(w.font_size);
+    float px = font_px(w.font_size);
     const float X0 = w.rect.x0 + ox, Y0 = w.rect.y0 + oy, X1 = w.rect.x1 + ox, Y1 = w.rect.y1 + oy;
-    const float lh = res.line_height ? res.line_height(w.font, px) : px * 1.2f;
+    float lh = res.line_height ? res.line_height(w.font, px) : px * 1.2f;
     auto measure = [&](const std::string& s) { return res.text_width ? res.text_width(w.font, px, s) : static_cast<float>(s.size()) * px * 0.5f; };
     // v20: quebra de linha so quando cabem 2 linhas ou mais (caixas de descricao); rotulos de 1 linha sao CORTADOS no retangulo, como no
     // original ("DEFAUL", "CANCE" no print das opcoes de video)
     const bool multi = (Y1 - Y0) >= 2.f * lh - 1.f;
-    const std::vector<std::string> lines = multi ? wrap_text(txt, std::max(4.f, X1 - X0 - 2.f), measure) : wrap_text(txt, 1e9f, measure);
+    std::vector<std::string> lines = multi ? wrap_text(txt, std::max(4.f, X1 - X0 - 2.f), measure) : wrap_text(txt, 1e9f, measure);
+    // v22.1: caixa de varias linhas onde o texto nao cabe (a dica da criacao saia cortada: "viev"): diminui a letra ate caber (ate 65%)
+    if (multi) {
+        const float px0 = px;
+        while (lh * static_cast<float>(lines.size()) > (Y1 - Y0) + 1.f && px > px0 * 0.65f) {
+            px *= 0.93f;
+            lh = res.line_height ? res.line_height(w.font, px) : px * 1.2f;
+            lines = wrap_text(txt, std::max(4.f, X1 - X0 - 2.f), measure);
+        }
+    }
     float top = Y0;
     const float total = lh * static_cast<float>(lines.size());
     if (total <= (Y1 - Y0) + 1.f) top = Y0 + std::floor(((Y1 - Y0) - total) * 0.5f);
@@ -243,6 +261,7 @@ void GuiScreen::build_text(const GuiWidget& w, const GuiResources& res, std::vec
         // v20: D3DCOLOR (bytes B, G, R, A) com RGB x2 (0x80 = neutro), alfa como esta. Medido no print das opcoes de video:
         // "Primary Monitor" 144e60b4 -> (192,156,40) a 70% sobre o fundo = (143,118,35); o print mede (150,123,39).
         d.rgba[0] = x2(w.text_rgba[2]); d.rgba[1] = x2(w.text_rgba[1]); d.rgba[2] = x2(w.text_rgba[0]); d.rgba[3] = w.text_rgba[3];
+        if (const auto tc = text_color_.find(lower_ascii(w.name)); tc != text_color_.end()) for (int k = 0; k < 4; ++k) d.rgba[k] = tc->second[static_cast<std::size_t>(k)];
         d.widget = &w;
         out.push_back(d);
         ++stats_.texts;

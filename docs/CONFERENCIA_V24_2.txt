@@ -1,0 +1,67 @@
+F3VB Engine v24.2 - CONFERENCIA ITEM POR ITEM
+================================================
+Pedidos do autor de 30/12 as 08:39, 08:41, 14:54 e 17:51.
+
+Legenda:
+  [FEITO]        feito e testado na sandbox (Linux, e Windows pelo Wine)
+  [PARCIAL]      uma parte foi feita; o que falta esta escrito
+  [SEM APARELHO] so da para confirmar no PC ou celular do autor
+  [ADIADO]       o autor mandou deixar para depois
+
+------------------------------------------------------------------------------------------------
+A. "quero Tactics o mais original e intacto possivel" (08:39)
+------------------------------------------------------------------------------------------------
+1. Menu
+   [FEITO] Menu, novo jogo, criacao, carregar, opcoes, creditos e tutoriais com a arte e as posicoes do original.
+2. Videos de intro e cutscenes
+   [FEITO] Todos os que o original toca, na hora certa, com som. death.bik e failed_*.bik nao tocam porque o original tambem nao toca.
+3. Interface 2D
+   [FEITO] Barra, mochila, saque, troca, ficha, habilidades, Pip-Boy, mapa-mundi, recrutas, tiro mirado, morte, cursores e dicas.
+   [FEITO] A interface do v24.1 continua (TacticsUI=0). Nada foi apagado.
+4. Fonte de texto 2D
+   [FEITO] As fontes em tira do proprio jogo, em todas as telas originais.
+5. Audio
+   [FEITO] Musicas, vozes, efeitos e o volume de fala separado.
+   [SEM APARELHO] Ouvir de verdade: a sandbox nao tem alto-falante.
+6. Gameplay
+   [FEITO] Salvar no meio da missao, tracos, habilidades, encontros, troca por valor, tiro mirado, feridas, veiculo que segue.
+   [PARCIAL] Alguns numeros sao HIPOTESE: feridas, critico, dificuldade, violencia (docs/ANALISE_V24_2.md, secao 6).
+7. Scripts, VM e campanha
+   [FEITO] 61 de 61 mapas terminam e os 58 finais bons sao alcancados pelo robo de atalho; 33 de 35 objetivos.
+   [PARCIAL] Os objetivos que o robo nao tentou: 1 da missao 11 e 1 da missao 25.
+8. IA
+   [FEITO] Frases de combate por tipo de gente e reacao do grupo.
+   [PARCIAL] O anciao da vila foge quando e atacado; no original os tribais lutam junto.
+9. Efeitos graficos
+   [FEITO] Os do v24.1, mais violencia, anel vermelho do inimigo, chuvisco do radar e contorno das falas.
+   [PARCIAL] Nao comparei cada efeito de explosao e de arma com o original.
+
+------------------------------------------------------------------------------------------------
+B. ROBOS, SEM AGENTES (08:39 e 14:54)
+------------------------------------------------------------------------------------------------
+10. "Testa os robos sem agentes no Wine e no F3VB"
+   [FEITO] scripts/robos/robo.py joga os dois jogos pela tela, com o mesmo codigo. Rodou nos dois na missao 1.
+   [PARCIAL] No original ele nao passou da missao 1: morre lutando.
+11. "faca todas as missoes possiveis"
+   [FEITO] Por atalho: todas.
+   [PARCIAL] Lutando de verdade no F3VB: venceu a missao 1. Na 2 cumpriu os objetivos, sem sair. Na 3 perdeu. Na 4 cumpriu
+           os objetivos, sem sair. Da 5 em diante ele nao jogou. Os numeros estao em docs/AUTOTESTE_TACTICS_V24_2.txt.
+12. "anota todas as diferencas entre ambos em arquivo .md novo"
+   [FEITO] docs/DIFERENCAS_TACTICS_V24_2.md. Sao as que encontrei; nao comparei as 26 missoes lado a lado.
+13. "outro .md pros tipos de arquivos que voce descobriu"
+   [FEITO] docs/FORMATOS_TACTICS.md, com as 22 extensoes. O game.pck guarda os PDFs do RPG de mesa oficial.
+14. "testa tambem o que nao esta garantido sem um teste de hardware meu"
+   [FEITO] Windows em Vulkan e D3D12 (Wine), Linux em Vulkan, memoria, salvamento e o Van Buren inteiro.
+   [SEM APARELHO] FPS real, APK no celular, MSAA no D3D12, controle fisico, som.
+
+------------------------------------------------------------------------------------------------
+C. OUTROS PEDIDOS
+------------------------------------------------------------------------------------------------
+15. "sem o meu PC ligado" e "PC so no ultimo caso"
+   [FEITO] Tudo na sandbox.
+16. "ir me atualizando" (17:51)
+   [FEITO] Avisos a cada etapa, com imagem lado a lado do original e do F3VB.
+17. Remapear teclas
+   [ADIADO] O autor mandou nao fazer agora.
+18. Partida em rede do Tactics e RTX
+   [ADIADO] Sao do v25.

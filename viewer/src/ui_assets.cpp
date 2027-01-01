@@ -150,7 +150,8 @@ const Skin* UiAssets::skin(const std::string& file) {
 
 std::size_t UiAssets::add_system_fonts(const std::string& dir) {
     // so as fontes que a demo pode pedir (fontlist.ini) e a Arial, que o Windows usa no lugar das que nao estao instaladas
-    static const char* files[] = {"arial.ttf", "ariblk.ttf", "times.ttf", "lucon.ttf", "LiberationSans-Regular.ttf"};
+    // v22.4.1: + as fontes do Android (/system/fonts nao tem Arial) e a DejaVu: o seletor de pasta precisa de uma fonte antes da demo abrir
+    static const char* files[] = {"arial.ttf", "ariblk.ttf", "times.ttf", "lucon.ttf", "LiberationSans-Regular.ttf", "Roboto-Regular.ttf", "NotoSans-Regular.ttf", "DroidSans.ttf", "DejaVuSans.ttf"};
     std::size_t n = 0;
     for (const char* f : files) {
         std::vector<std::uint8_t> data;
@@ -158,6 +159,7 @@ std::size_t UiAssets::add_system_fonts(const std::string& dir) {
         if (read_whole_file(join_path(dir, f), data) && add_font_memory(data, join_path(dir, f), err, true)) ++n;
     }
     atlases_.clear();
+    ++atlas_gen_;
     return n;
 }
 

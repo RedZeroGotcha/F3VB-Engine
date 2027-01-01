@@ -6,6 +6,7 @@
 //   - Cor do vertice 127 = neutro: unidade 0 = textura difusa (ou branco) x cor do vertice x 2; unidade 1 = x lightmap x 2 (o "_LM_2X").
 //   - ALPHABLEND: desenhado depois, com mistura por alfa (alfa do vertice x alfa da textura). IMAGE_ALPHA: recorte de alfa 0,5 (folhagem).
 #pragma once
+#include <set>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -33,6 +34,11 @@ public:
 
     // Desenha a geometria. lightmaps=false: so difusa x cor do vertice. Chame com a matriz de camera ja montada.
     void draw(bool lightmaps, bool wire) const;
+    std::set<int> hidden_buildings;   // v22.3: telhados escondidos (o jogador esta dentro do predio N)
+    std::map<int, float> building_alpha;   // v23.1: telhado esmaecendo (0..1) enquanto some/volta em 0,45 s (open-vanburen); fora daqui = opaco
+    // v22.1: so a geometria (sem texturas/cores), para passadas extras (nevoa de guerra por texgen). Opacos (padrao) ou so os
+    // translucidos (blended = true: o ceu/neblina da borda do mapa, que a nevoa de guerra tambem escurece; v23.3).
+    void draw_geometry_only(bool blended = false) const;
     // v20: o "ceu" de fundo (no Mainmenu: uma parede de 188 x 74 unidades em z = 100, com a metade de nuvens do PS_MainMenu01).
     // No original as nuvens andam devagar para a esquerda (medido: ~34 px em 7,5 s a 800x600). Os campos do material sao iguais aos de
     // outro BASE_2X, entao o ceu e reconhecido pela GEOMETRIA: lote plano (espessura < 1) e enorme (lado > 120). Hipotese documentada.
@@ -44,6 +50,13 @@ public:
 
     // Caixa do mapa (geometria) e centro; false se vazio.
     bool bounds(float mn[3], float mx[3]) const;
+    // v23.1: para calibrar a luz de verdade: o nivel medio de luz do original (lightmap x2 nos triangulos, pesado pela area; 0 = sem
+    // lightmap) e a media de |N.L| dos triangulos para uma direcao de luz
+    float light_level() const { return light_level_; }
+    float mean_ndl(const float l[3]) const;
+    std::size_t lists_total() const { return map_.tris.size(); }
+    std::size_t lists_drawn() const { return drawn_; }   // v24: no ultimo draw()
+    bool cull = true;                                     // v24: false = desenha tudo (Culling=0)
     std::size_t textures_found() const { return found_; }
     std::size_t textures_missing() const { return missing_; }
     bool multitexture() const { return mtex_; }
@@ -53,6 +66,7 @@ private:
     bool finish_load(Log* log);
     TexLoader tex_loader_;
     float aniso_ = 1.f;
+    float light_level_ = 0.f;
     MapData map_;
     std::string path_, tex_dir_;
     bool loaded_ = false, mtex_ = false;
@@ -60,6 +74,10 @@ private:
     std::map<std::string, unsigned> cache_;
     std::vector<unsigned> diffuse_, lightmap_;
     std::vector<char> sky_tl_;
+    struct Box { float mn[3], mx[3]; };
+    std::vector<Box> tl_box_;                      // v24: caixa de cada lote (o que esta fora da camera nao e desenhado)
+    mutable std::size_t drawn_ = 0;
+    mutable std::vector<std::uint8_t> fade_rgba_;  // v23.1: cores do telhado esmaecendo (alfa x building_alpha)
     mutable std::vector<float> sky_uv_;            // UVs da parede de ceu deslocadas no quadro atual                     // por lote de triangulos: 1 = parede de ceu (ver sky_*)
     std::size_t found_ = 0, missing_ = 0;
 };
@@ -69,6 +87,17 @@ bool gl_init_multitexture();
 
 // v20: sobe uma imagem com mipmaps (e anisotropico, se aniso > 1). 0 = falhou.
 unsigned gl_upload_texture(const Image& img, bool clamp, float aniso);
+// v23.3: compressao das texturas do mundo (mapa, personagens, efeitos) na subida: 0 ligada (PC: BC1/BC3; Android, OpenGL ES ou Vulkan:
+// ASTC 4x4), 1 desligada (RGBA8). Se a placa nao tiver o formato, RGBA8. A interface continua RGBA8 (gui_gl).
+void set_texture_compression(int mode);
+struct TexCompressionStats {
+    int count[4] = {0, 0, 0, 0};            // por TexCodec: RGBA8, BC1, BC3, ASTC 4x4
+    std::size_t raw_bytes = 0, gpu_bytes = 0; // RGBA8 que seria x o que foi para a placa (todos os niveis)
+    double encode_ms = 0;
+};
+const TexCompressionStats& texture_compression_stats();
+enum class TexCodec;
+TexCodec texture_codec_for(const Image& img);   // o formato que uma imagem teria agora
 // v20: deixa so a unidade 0 de textura ligada (depois do mapa, que usa a 1 para o lightmap)
 void gl_single_texture_unit();
 

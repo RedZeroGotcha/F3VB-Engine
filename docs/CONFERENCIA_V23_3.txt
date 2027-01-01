@@ -1,0 +1,82 @@
+CONFERÊNCIA DO v23.3 — cada pedido e o que foi feito (24/11/2026)
+=====================================================================
+Legenda: [FEITO] feito e testado | [PARCIAL] feito em parte (diz o que falta) | [NÃO] não feito (diz por quê)
+Detalhes e método: docs/ANALISE_V23_3.md. Lista de mudanças: docs/CHANGELOG.md (v23.3).
+
+---------------------------------------------------------------------------------------------------------------------------------
+PEDIDO DE 20/11 21:51 (compilar para Windows sem baixar nada; código de terceiros dentro do ZIP com licenças)
+---------------------------------------------------------------------------------------------------------------------------------
+1. Compilar sem baixar nada da Internet ........................................................................ [FEITO]
+   - Vulkan headers e o decodificador Bink (FFmpeg) estão em third_party/ dentro do pacote; nada é baixado (v23.2, conferido de novo).
+   - O código novo do v23.3 (compressão de texturas) é próprio: nenhum código de terceiros novo.
+2. Licenças documentadas ........................................................................................ [FEITO]
+   - docs/LICENCAS_E_DIREITOS.md (seção v23.3 nova) e a pasta licencas/ dentro do zip do exe.
+
+---------------------------------------------------------------------------------------------------------------------------------
+PEDIDO DE 21/11 12:12 (com o log da build do MSVC)
+---------------------------------------------------------------------------------------------------------------------------------
+3. "Deu erro na build no MSVC" (C2589 em test_v23_1) ............................................................. [FEITO]
+   - Causa: o windows.h do SDK define as macros min/max. NOMINMAX antes de todo windows.h + add_compile_definitions(NOMINMAX).
+   - Para não acontecer de novo: tools/wincross/checar_windows.sh compila os 99 alvos com um windows.h que imita o do SDK
+     (passou), e o teste test_windows_headers.py exige o NOMINMAX.
+4. "termina o v23.3 com tudo que faltou no v23.2" ................................................................. [FEITO]
+   - Porta fechada bloqueia o caminho ............................................................................ [FEITO]
+   - Largar item no chão (Drop to world) e pegar de volta ......................................................... [FEITO]
+   - Mapa da área: na demo é o mapa automático do Pip-Boy; Pip-Boy refeito igual ao original .......................... [FEITO]
+   - Linha vermelha do registro ................................................................................... [NÃO]
+     Em nenhuma sessão do original (criação, conversa, combate, morte do jogador) apareceu linha vermelha; sem dado para copiar.
+   - Hipóteses de combate (rajada, tiro mirado ×2, AP da recarga) ................................................ [NÃO]
+     Nas sessões do original o jogador não teve arma de fogo na mão; continuam marcadas como HIPÓTESE (ANALISE_V23_3 §9).
+5. "suporte a compressão de texturas de BCn pra ASTC em todas as GPUs Android" ................................. [FEITO]
+   - ASTC 4×4 no Android (OpenGL ES 3.2 e Vulkan), codificador próprio (texcomp.cpp), testado com um decodificador independente.
+   - Compilação do Android conferida (53 fontes, link sem símbolos faltando).
+6. Fogo do carro e da tocha "testando o jogo aí via Wine, o original" ......................................... [PARCIAL]
+   - O fogo do tambor foi visto no original e no F3VB no mesmo lugar: o tamanho bate (±30%). A hipótese "×10 grande demais"
+     estava errada; o carro e a tocha usam as mesmas regras do VEG.
+   - O carro e a tocha NÃO puderam ser vistos no original: em 3 tentativas o jogo morreu/travou/fechou no Wine no caminho
+     (ANALISE_V23_3 §9). O lança-chamas foi visto e anotado.
+7. "documentação atualizada" ...................................................................................... [FEITO]
+   - ANALISE_V23_3.md (novo), CONFERENCIA_V23_3.txt (este), CHANGELOG, FALTA_NO_JOGO, README, LICENCAS_E_DIREITOS, CODIGO_*.md.
+
+---------------------------------------------------------------------------------------------------------------------------------
+PEDIDO DE 23/11 20:01
+---------------------------------------------------------------------------------------------------------------------------------
+8. "apenas ASTC no Android com OpenGL ES e Vulkan ... o resto não" ............................................ [FEITO]
+   - Android: ASTC 4×4. PC (Windows: OpenGL 4.6 / Vulkan / Direct3D 12; Linux: OpenGL 4.6 / OpenGL ES / Vulkan): BC1/BC3.
+   - Sem ASTC no PC, nem no menu nem no .ini ("TextureCompression = auto | off"). O autoteste reprova se aparecer ASTC no PC.
+   - F3VB_TEST_ASTC=1 existe só para o autoteste exercitar no Linux o mesmo caminho do Android (documentado como teste).
+9. "testando a demo original no Wine pra ver se o peso dos objetos e valores de danos, skills e etc estão corretos" .. [FEITO]
+   - Perícias: medidas variando um atributo por vez. ERRADO no F3VB e corrigido: Firearms/Melee (eram 10×AG; o certo é +50 fixo),
+     Steal e outras (tabela em ANALISE_V23_3 §2). Conferido de novo com AG/LK 6: Firearms 130.
+   - Atributos derivados, idade 21, resistências "-0%": conferidos, iguais.
+   - Pesos: o dado da demo é 0 em todos os itens menos a Minigun (70); o original mostra 0 → o F3VB está certo.
+   - Dano: Cattle Prod "12-20 Elec", desarmado "1-2", número de dano em vermelho acima do alvo; inimigo tira ~15–23 por golpe.
+   - Interface conferida e corrigida (nome/fala/registro/menu/diálogo/inventário/criação/Pip-Boy) — ANALISE_V23_3 §4 e §11.
+   - Câmera do começo: estava girada 180°; corrigida (azimute 0, no jogador, preto fora do mapa, Home centra) — §3.
+10. "Continue o v23.3 completo" ................................................................................... [FEITO]
+   - Achado a mais: as sombras do Vulkan ficavam espelhadas (PC e Android); corrigido (§13).
+
+---------------------------------------------------------------------------------------------------------------------------------
+PEDIDO DE 24/11 20:07: "só finaliza o v23.3 completo e salva tudo dele no meu PC"
+---------------------------------------------------------------------------------------------------------------------------------
+11. Tudo na pasta nova F:\F3VB Engine\M1\f3vb_23_3_zip\, nomes novos, sem sobrescrever nada ...................... [FEITO]
+   - f3vb-starter-v23.3.zip (fontes, sem dados do jogo), f3vb-v23.3-exe-teste.zip (Windows, com licencas/),
+     F3VB_Engine-v23.3-x86_64.AppImage (Linux), CONFERENCIA_V23_3.txt. O zip de progresso de 23/11 continua lá, intocado.
+
+---------------------------------------------------------------------------------------------------------------------------------
+TESTES DA VERSÃO FINAL
+---------------------------------------------------------------------------------------------------------------------------------
+Autoteste completo do jogo (o mesmo roteiro do PC do autor: vídeo, menu, criação, 8 mapas, combate, portas, inventário, Pip-Boy...):
+- Linux OpenGL 4.6 .......... TUDO OK (0 falhas)          - Wine (Windows) OpenGL 4.6 .... TUDO OK (0 falhas)
+- Linux OpenGL ES 3.2 ....... TUDO OK (0 falhas)          - Wine (Windows) Vulkan ........ TUDO OK (0 falhas)
+- Linux Vulkan .............. TUDO OK (0 falhas)          - Wine (Windows) Direct3D 12 ... TUDO OK (0 falhas)
+  Itens novos no autoteste: câmera do começo como o original; texturas BC1/BC3 sem ASTC no PC; registro "-Welcome" branco;
+  porta fechada bloqueia/aberta libera; largar no chão e pegar de volta; Pip-Boy (logos, TASKS, MAPS com mapa automático).
+  Dois testes ficaram mais firmes com a máquina lenta (sem mudar o jogo): o Eyebot espera o script levantá-lo até 12 s (reprovou por
+  8 ms uma vez), e o coiote do Spelunking: se ele para num lugar sem caminho, o jogador vai de novo para a frente dele (uma vez).
+Testes de unidade: test_texcomp, test_ui, test_v21, test_v23_1, test_vfx, test_ragdoll, test_v12, test_v20, test_v23, test_script,
+  test_world, test_walk — OK. Testes Python (tools/py/tests, inclui test_core/test_f3map/test_windows_headers) — OK.
+F3VBCheck --tudo na demo — OK.
+Windows: os 99 alvos compilam no cruzado com o windows.h que imita o do SDK (o erro C2589 apareceria aqui) — OK.
+Android: 53 fontes compiladas para arm64 e link sem símbolos faltando — OK.
+Sem dados do jogo no pacote (scripts/verificar_sem_assets.py) — OK.

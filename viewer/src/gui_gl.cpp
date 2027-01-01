@@ -16,7 +16,7 @@ namespace f3v {
 
 void GuiGL::begin(int w, int h) {
     win_w_ = std::max(1, w); win_h_ = std::max(1, h);
-    s_ = std::min(static_cast<float>(win_w_) / 1024.f, static_cast<float>(win_h_) / 768.f);
+    s_ = std::min(static_cast<float>(win_w_) / 1024.f, static_cast<float>(win_h_) / 768.f) * zoom_;
     ox_ = (static_cast<float>(win_w_) - 1024.f * s_) * 0.5f;
     oy_ = (static_cast<float>(win_h_) - 768.f * s_) * 0.5f;
     glViewport(0, 0, win_w_, win_h_);
@@ -45,6 +45,19 @@ void GuiGL::to_virtual(int mx, int my, float& vx, float& vy) const {
     vy = (static_cast<float>(my) - oy_) / s_;
 }
 
+void GuiGL::set_image(const std::string& name, const Image& im) {
+    const std::string key = lower_ascii(name);
+    Tex& t = tex_[key];
+    if (!t.id) { GLuint id = 0; glGenTextures(1, &id); t.id = id; }
+    glBindTexture(GL_TEXTURE_2D, t.id);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, 0x812F);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, 0x812F);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, static_cast<GLsizei>(im.w), static_cast<GLsizei>(im.h), 0, GL_RGBA, GL_UNSIGNED_BYTE, im.rgba.data());
+    t.w = static_cast<int>(im.w); t.h = static_cast<int>(im.h);
+}
+
 unsigned GuiGL::texture(const std::string& name, int& w, int& h) {
     const std::string key = lower_ascii(name);
     auto it = tex_.find(key);
@@ -68,6 +81,11 @@ unsigned GuiGL::texture(const std::string& name, int& w, int& h) {
 }
 
 const GuiGL::FontTex* GuiGL::font(const std::string& name, float px) {
+    if (font_gen_ != assets_.atlas_generation()) {            // v23: os atlas foram refeitos: as texturas antigas nao valem mais
+        for (auto& kv : fonts_) { GLuint id = kv.second.id; glDeleteTextures(1, &id); }
+        fonts_.clear();
+        font_gen_ = assets_.atlas_generation();
+    }
     const FontAtlas* a = assets_.atlas(name, px);
     if (!a) return nullptr;
     auto it = fonts_.find(a);
@@ -88,6 +106,22 @@ const GuiGL::FontTex* GuiGL::font(const std::string& name, float px) {
         it = fonts_.emplace(a, f).first;
     }
     return &it->second;
+}
+
+void GuiGL::image_part(const std::string& tex, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, const std::uint8_t rgba[4]) {
+    int w, h;
+    const unsigned id = texture(tex, w, h);
+    if (!id || w <= 0 || h <= 0) return;
+    u0 /= static_cast<float>(w); u1 /= static_cast<float>(w); v0 /= static_cast<float>(h); v1 /= static_cast<float>(h);
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, id);
+    if (rgba) glColor4ub(rgba[0], rgba[1], rgba[2], rgba[3]); else glColor4f(1, 1, 1, 1);
+    glBegin(GL_QUADS);
+    glTexCoord2f(u0, v0); glVertex2f(x0, y0);
+    glTexCoord2f(u1, v0); glVertex2f(x1, y0);
+    glTexCoord2f(u1, v1); glVertex2f(x1, y1);
+    glTexCoord2f(u0, v1); glVertex2f(x0, y1);
+    glEnd();
 }
 
 void GuiGL::image(const std::string& tex, float x0, float y0, float x1, float y1, const std::uint8_t rgba[4], bool additive) {

@@ -16,6 +16,7 @@
 #pragma once
 #include <cstdint>
 #include <functional>
+#include <array>
 #include <map>
 #include <memory>
 #include <set>
@@ -56,6 +57,7 @@ struct GuiResources {
 
 class GuiScreen {
 public:
+    bool hover_brighten = false;   // v22: mouse em cima = clarear o botao (em vez da imagem Selected azulada)
     bool load(const std::uint8_t* data, std::size_t size, std::string& err);
     bool load_file(const std::string& path, std::string& err);
     const GuiFile& file() const { return file_; }
@@ -70,11 +72,14 @@ public:
     void set_checked(const std::string& name, bool v);
     void set_hidden(const std::string& name, bool v);
     void set_text(const std::string& name, const std::string& cp1252);   // troca o texto de um rotulo/campo
+    // v23.3: cor do texto de um rotulo por cima da do .int (RGBA final; alfa 0 = volta a do .int). Pericias marcadas na criacao.
+    void set_text_color(const std::string& name, std::uint8_t r, std::uint8_t g, std::uint8_t b, std::uint8_t a = 255);
     void set_image(const std::string& name, const std::string& texture);  // desenha esta textura esticada sobre o widget (ex.: digito, imagem de loading)
     void clear_image(const std::string& name);
     void set_offset(const std::string& name, float dx, float dy);        // desloca o widget e os filhos (ex.: cursor de um slider)
     void get_offset(const std::string& name, float& dx, float& dy) const;
     void clear_text(const std::string& name);
+    std::string text_of(const std::string& name) const;   // v22.4: o texto trocado por set_text (autoteste)
     bool is_disabled(const GuiWidget* w) const;
     bool is_checked(const GuiWidget* w) const;
     bool is_hidden(const GuiWidget* w) const;
@@ -101,6 +106,7 @@ private:
     const GuiWidget* pressed_ = nullptr;
     std::set<std::string> disabled_, checked_, hidden_;
     std::map<std::string, std::string> text_, image_;
+    std::map<std::string, std::array<std::uint8_t, 4>> text_color_;   // v23.3
     std::map<std::string, std::pair<float, float>> woff_;
     mutable Stats stats_;
 };

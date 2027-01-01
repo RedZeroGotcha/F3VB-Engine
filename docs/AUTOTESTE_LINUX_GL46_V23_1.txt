@@ -1,0 +1,121 @@
+F3VB Engine v23.1 - teste de desenvolvimento (/root/demo)
+
+        videos: convertendo para .f3v (primeira vez nesta pasta)
+[OK]    video IPlogo.mve: 60 quadros mostrados em 4 s (.f3v convertido do Bink pelo decodificador do F3VB)
+[OK]    menu: mapa Mainmenu montado
+[OK]    menu: 3 modelos 3D (jogador, Armstrong, vagao)
+[OK]    menu: personagens animando (pose mudou em 2,4 s)
+[OK]    menu: vagao chegando (clipe Walk do script 00_MainMenu_Train tocando)
+[OK]    menu: nuvens andando (1 parede de ceu)
+[OK]    som: musica do menu saindo do mixer (pico 2220 de 32767)
+[INFO]  cores do menu: tela (81,67,59) | placa do vagao (106,84,84) | ceu (56,49,41) | chao (99,77,55) | GL: Mesa / llvmpipe (LLVM 20.1.2, 256 bits)  (referencia no wine/llvmpipe 1600x840: ver docs/CORES_MENU.md)
+[OK]    criacao: boneco 3D montado (CRT HumMNor (8 parte(s), anim HumM_Def_Una_Idle_01))
+[OK]    criacao: boneco animando
+[OK]    criacao: Firearms 130 e AP 25 com tudo em 5 (como o print do original)
+[OK]    mapa 00_03_Tutorial_Junktown: 36 modelos 3D, 11 personagens/criaturas, fps 4
+[OK]    mapa 00_03_Tutorial_Junktown: 11 de 11 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 27 de 29 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 4817 de 32767
+[OK]    som do mundo: 17 emissor(es) para 16 instancia(s) de som do mapa, 6 tocando, 4 preset(s) .psf lido(s)
+[OK]    mapa 00_03_Tutorial_Junktown: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 00_03_Tutorial_Junktown: combate em tempo real com Corporal Armstrong (vida dele 77/80, jogador 100/100)
+[OK]    mapa 00_03_Tutorial_Junktown: porta DS_Mesa_VEntrance abriu (DS_Mesa_VEntrance_Open_In_01)
+[OK]    mapa 00_03_Tutorial_Junktown: Corporal Armstrong morto - animacao de morte: ossos de 0.2 a 1.3 unidades acima do chao (altura do modelo 6.0)
+[OK]    mapa 00_03_Tutorial_Junktown: Corporal Armstrong caiu antes de morrer (HumM_Com_2HH_Knock_ProneB_01 -> HumM_ProneB_Una_Death_01)
+[OK]    saque do corpo de Corporal Armstrong: 9 itens na janela Container (arma Weapons223_Minigun.WEA)
+[OK]    mapa 00_04_Tutorial_Vault: 22 modelos 3D, 6 personagens/criaturas, fps 4
+[OK]    mapa 00_04_Tutorial_Vault: 6 de 6 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 27 de 29 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 22262 de 32767
+[OK]    som do mundo: 12 emissor(es) para 6 instancia(s) de som do mapa, 4 tocando, 19 preset(s) .psf lido(s)
+[OK]    mapa 00_04_Tutorial_Vault: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 00_04_Tutorial_Vault: combate em tempo real com Frank (vida dele 12/15, jogador 100/100)
+[OK]    mapa 00_04_Tutorial_Vault: porta DS_Vault13_Doors{1}Door01 abriu (DS_Vault13_Doors{1}Door01_Open_In_01)
+[OK]    mapa 00_04_Tutorial_Vault: Frank morto - animacao de morte: ossos de 0.2 a 1.3 unidades acima do chao (altura do modelo 6.0)
+[OK]    mapa 00_04_Tutorial_Vault: Frank caiu antes de morrer (HumM_Com_Una_Knock_ProneB_01 -> HumM_ProneB_Una_Death_01)
+[OK]    saque do corpo de Frank: 1 itens na janela Container
+[OK]    mapa 02_05_Chiefs_Fallout_Shelter: 10 modelos 3D, 1 personagens/criaturas, fps 4
+[OK]    mapa 02_05_Chiefs_Fallout_Shelter: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 27 de 29 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 29963 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 27 preset(s) .psf lido(s)
+[OK]    mapa 02_05_Chiefs_Fallout_Shelter: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 04_0201_Furnace_Storage_Mining: 1 modelos 3D, 1 personagens/criaturas, fps 4
+[OK]    mapa 04_0201_Furnace_Storage_Mining: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 27 de 29 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 4476 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 27 preset(s) .psf lido(s)
+[OK]    mapa 04_0201_Furnace_Storage_Mining: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 04_0202_Spelunking: 38 modelos 3D, 38 personagens/criaturas, fps 4
+[OK]    mapa 04_0202_Spelunking: 38 de 38 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 27 de 29 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 0 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 28 preset(s) .psf lido(s)
+[OK]    mapa 04_0202_Spelunking: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 98_CanyonWater01: 1 modelos 3D, 1 personagens/criaturas, fps 4
+[OK]    mapa 98_CanyonWater01: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 27 de 29 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 5821 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 28 preset(s) .psf lido(s)
+[OK]    mapa 98_CanyonWater01: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 98_Canyon_Random_01: 1 modelos 3D, 1 personagens/criaturas, fps 4
+[OK]    mapa 98_Canyon_Random_01: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 27 de 29 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 5492 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 28 preset(s) .psf lido(s)
+[OK]    mapa 98_Canyon_Random_01: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 98_Canyon_Random_02: 1 modelos 3D, 1 personagens/criaturas, fps 4
+[OK]    mapa 98_Canyon_Random_02: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 27 de 29 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 9060 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 28 preset(s) .psf lido(s)
+[OK]    mapa 98_Canyon_Random_02: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    dialogo: Corporal Armstrong abriu (ok)
+[OK]    console da Mesa: o script abriu a porta do Vault (A_PlayAnim + som DS_Mesa_VEntrance_Open)
+[OK]    viagem: Junktown -> Vault pelo gatilho do mapa (o jogador entrou no Vault pela entrada 1)
+[OK]    porta trancada: Door02Vault13 (0) -> "The door is locked."
+[OK]    Eyebot quebrado com o mouse em cima: tinta ciano da selecao no corpo
+[OK]    Eyebot quebrado: deitado em pane (CR_FloatingEyeBot_ProneB_Una_Twitch_01 em laco, pelo A_PlayAnim do script), efeito FX_State_FloatingEyeBot_Broken_01 ligado (raio azul + faiscas + som)
+[OK]    Eyebot: pericias do script [Mechanics - Repair]; Mechanics - Repair consertou: levantou (CR_FloatingEyeBot_ProneB_1H_to_Com_01 -> CR_FloatingEyeBot_Def_1H_Idle_01) - "You successfully repair the damaged eyebot."
+[OK]    Eyebot consertado: o efeito de pane saiu (RemoveVEG do script)
+[OK]    gerador do Vault: pericias do script [Mechanics - Repair] (so Mechanics - Repair, como no original: o gerador nao esta "ferido")
+[OK]    gerador do Vault: Mechanics - Repair consertou; efeitos [ent10004:fx_electricaltechgeneratorsmoking_01.veg] -> [ent10004:fx_electricaltechgeneratoractive_01.veg]
+[OK]    dialogo aberto por script: Frank
+[OK]    computador do Vault depois do gerador: "Life Support On-You successfully activate the vault's life support system."
+[OK]    container: janela da prateleira do Vault abriu (11 itens)
+[OK]    container: item arrastado para a mochila
+[OK]    inventario: prateleira do Vault saqueada com TAKE ALL (11 itens)
+[OK]    inventario: arma de municao com dano da municao e pente (Damage 12-24 Ball, Ammo 0/8)
+[OK]    inventario: peso total (Total Weight 0 / 150)
+[OK]    inventario: arma equipada na mao 1 (.223 Autoloader, alcance 10)
+[OK]    municao: sem municao: avisou (0/8, 0 caixa(s) de municao)
+[OK]    municao: com uma caixa (Ammo223.AMO) recarregou (8/8, HumM_Com_1H_Maintenance_01)
+[OK]    municao: o tiro seguinte gastou uma bala (7/8)
+[OK]    inventario: resistencias da armadura vestida (nenhuma armadura com GIAR)
+[OK]    modo de ataque: W segurado andou 6.20 unidades (W A S D na camera isometrica)
+[OK]    modo de ataque: soltou o W e o jogador parou
+[OK]    selecao: Male Vault Dweller com a tinta ciano e 2 discos (FX_Selection_Critter_Medium_01)
+[OK]    menu de contexto: Look/Skill/Cancel
+[OK]    menu de contexto: Look escreveu no registro: -You see a young man.
+[INFO]  efeitos: 0 de arma sempre ligados, 1 modelos de efeito montados, 1 luzes de efeito
+[OK]    controle: conectado (autoteste)
+[OK]    controle: stick direito moveu o cursor 550 px
+[OK]    controle: Y abriu o inventario
+[OK]    controle: B fechou o inventario
+[OK]    controle: LB mudou o zoom (fov 6.00 -> 7.00)
+[OK]    controle: stick esquerdo andou 9.00 unidades (sem modo de ataque)
+[OK]    controle: soltou o stick e o jogador parou
+[OK]    controle: RT ligou o modo de ataque
+[OK]    controle: RT de novo desligou
+
+natives sem efeito chamadas pelos scripts: nenhuma
+
+RESULTADO: TUDO OK (0 falha(s))

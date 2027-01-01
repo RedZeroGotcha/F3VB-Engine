@@ -86,11 +86,23 @@ public:
     bool write_string(std::int32_t addr, std::string_view text, std::size_t max_cells);
     // Reserva espaço no heap do script (para as nativas devolverem dados); devolve o endereço ou nullopt.
     std::optional<std::int32_t> heap_alloc(std::int32_t cells);
+    // v22.2: com isto ligado, call() nao zera o heap (o array reservado com heap_alloc sobrevive a chamada: GetUsableSkills(&lista))
+    bool preserve_heap = false;
+    // v23.2 (depuracao): chamado a cada CALL com o endereco (bytes) da funcao do script (nulo = desligado)
+    void (*on_call)(void* user, std::int32_t addr) = nullptr;
+    void* on_call_user = nullptr;
+    void heap_reset();
+    // v22.3: estado do script para o jogo salvo: a regiao de DADOS (variaveis globais e static do .amx; nao o heap/pilha)
+    std::vector<std::uint8_t> data_snapshot() const { return std::vector<std::uint8_t>(mem_.begin(), mem_.begin() + prog_.heap_start()); }
+    bool data_restore(const std::vector<std::uint8_t>& d) { if (d.size() != static_cast<std::size_t>(prog_.heap_start())) return false; std::copy(d.begin(), d.end(), mem_.begin()); return true; }
 
     // Uma nativa chama isto para abortar a execução com um erro.
     void abort(Err e) { pending_error_ = e; }
 
     void set_instruction_limit(std::uint64_t n) { limit_ = n; }   // por chamada a call()
+    // v22: rastro das ultimas 64 instrucoes (cip, opcode, pri, alt, stk, frm) para depurar uma public com erro
+    void set_trace(bool on) { trace_on_ = on; trace_n_ = 0; }
+    std::string trace_dump() const;
     std::uint64_t instructions_executed() const { return executed_; }
     const Program& program() const { return prog_; }
     // Estatística: quantas vezes cada opcode foi executado (índice = opcode).
@@ -106,6 +118,7 @@ private:
     std::int32_t pri_ = 0, alt_ = 0, frm_ = 0, stk_ = 0, hea_ = 0;
     Err pending_error_ = Err::None;
     std::uint64_t limit_ = 50'000'000, executed_ = 0, call_start_ = 0;   // limite por chamada
+    bool trace_on_ = false; std::size_t trace_n_ = 0; std::int32_t trace_[64][6] = {};
     std::vector<std::uint64_t> op_counts_;
 };
 

@@ -1,0 +1,2 @@
+minimp3 (https://github.com/lieff/minimp3), commit 928adbca79502dbeb4cd6dc8194c31c36228e221, licenca CC0 1.0 (dominio publico).
+Usado sem mudancas para tocar as musicas e vozes .mp3 da copia do Fallout Tactics de cada pessoa.

@@ -1,0 +1,162 @@
+F3VB Engine v22.4 - CONFERENCIA (o que foi pedido e o que foi feito, item por item)
+==================================================================================
+Pedidos de 13/11 (18:55 e 21:50).
+Legenda: [FEITO] = feito e testado; [PARCIAL] = parte feita (o que falta esta escrito); [NAO] = nao feito (motivo); [DEPOIS] = voce
+pediu para depois do 22.4 (so investigado e documentado).
+
+Testes:
+- Windows pelo wine: docs/AUTOTESTE_WINE_V22_4.txt, TUDO OK, 55 itens.
+- Linux GLX: 54 OK. Linux OpenGL ES 3 (o caminho do Android): docs/AUTOTESTE_LINUX_GLES_V22_4.txt, 53 OK.
+  Nos dois Linux, so video e som falham, porque a caixa de teste nao tem placa de som nem o ajudante de video.
+- test_core, test_v12, test_f3map, test_script, test_ui, test_v20, test_v21, test_walk, test_ragdoll, test_vfx, test_world: todos OK.
+- F3VBCheck --tudo: OK.
+- Android: os 44 fontes da libf3vb.so compilados como Android (clang + libc++ + cabecalhos de teste) e linkados com --no-undefined.
+
+PEDIDO DE 18:55
+ 1. [FEITO] Log do build do Android. android\build_so.bat (e .sh):
+    - grava TUDO em android\logs\build_so_<data>_<hora>.txt: versoes do NDK/CMake/ninja, os comandos e todos os erros do compilador
+      (-k 0 = continua e lista todos);
+    - se falhar, mostra as ultimas 60 linhas na janela.
+    Novo android\build_apk.bat: APK pelo Gradle, com log em android\logs\build_apk_<data>.txt.
+    Conferido no wine: o .bat acha o NDK e escreve o log.
+ 2. [FEITO] Log do build do Windows: viewer\build.bat grava em viewer\logs\build_<data>_<hora>.txt e mostra o fim do log se falhar.
+ 3. [FEITO] Por que a .so nao saiu no seu PC.
+    - Causa: o .ninja_log mostrou que o platform_android.cpp nunca compilou. O NDK r27 tirou a funcao ALooper_pollAll.
+    - Correcao: agora usa o ALooper_pollOnce, que existe em todos os NDKs.
+    Feito para o seu Android Studio Narwhal 2025.1.1 Patch 1:
+    - o build_so.bat acha sozinho o NDK em %LOCALAPPDATA%\Android\Sdk\ndk (prefere o 27.3.13750724, senao o mais novo dos seus seis);
+    - usa o CMake 3.22.1 e o ninja do SDK;
+    - o projeto ganhou gradlew (Gradle 8.11.1), plugin do Android 8.7.3 e ndkVersion 27.3.13750724
+      (outro NDK: -PndkVer=26.3.11579264);
+    - C++20 pelo CMAKE_CXX_STANDARD.
+ 4. [FEITO] Log do jogo no Android: cada linha tambem vai para o logcat (adb logcat -s F3VB). Sem a demo, o jogo grava
+    Download/F3VB/LEIA_ERRO.txt dizendo onde copiar.
+ 5. [FEITO] O que faltou no 22.3 (ver tambem os itens do pedido de 21:50):
+    - dano das armas pela municao;
+    - peso;
+    - resistencias como o original;
+    - navegador sem a ultima animacao escondida.
+    Raios, rastros, luzes e som dos efeitos ficaram para depois, como voce pediu (item 13).
+ 6. [FEITO] Jogo, Object Browser e Map Browser nas 3 plataformas.
+    Windows (wine):
+    - autoteste TUDO OK;
+    - navegador de objetos e de mapas abertos e conferidos no print (lista, barra de rolagem, animacoes, mapa 3D).
+    Linux GLX e Linux ES 3: o mesmo autoteste (53-54 OK; so video e som, por causa da caixa de teste).
+    Navegador no ES 3 com os botoes de toque:
+    - arrastar a lista com o dedo rolou sem escolher;
+    - tocar escolheu;
+    - CATEGORY trocou para CRT;
+    - fotos conferidas.
+    Android: mesmo codigo do ES 3, compilado como Android. O APK no aparelho e o unico passo que falta (item 16).
+ 7. [FEITO] Combate no PC, camera isometrica:
+    - no modo de ataque (A ou Espaco), W A S D movem o jogador (relativo a tela, Shift corre, soltar para na hora);
+    - o clique do mouse SO ataca (o inimigo mais perto do ponto clicado);
+    - fora de alcance: "Out of range." e o jogador vira para o alvo, sem correr atras;
+    - segurar o botao repete o golpe;
+    - Espaco ou Esc saem;
+    - fora do modo de ataque, o mouse anda como sempre.
+    A primeira pessoa ficou como estava (voce pediu para depois).
+    Autoteste passo 8: W segurado andou 7,1 unidades e parou ao soltar. Conferido tambem no print:
+    - W andou para cima;
+    - o clique no chao nao andou.
+ 8. [FEITO] Controles virtuais na tela (Android; TouchControls=1 liga no PC para testar):
+    - no mapa: MENU, ATTACK, CAMERA, ROTATE;
+    - no navegador de objetos: BACK, CATEGORY, SPIN, KEYBOARD;
+    - no navegador de mapas: BACK, PLAY, OBJECTS, KEYBOARD;
+    - na criacao de personagem: KEYBOARD;
+    - listas que rolam com o dedo;
+    - 2 dedos andam no mapa do navegador;
+    - teclas - _ . / e apagar no teclado do Android.
+    Os gestos do v22.3 continuam: tocar, segurar, 2 dedos, pinca, voltar.
+ 9. [FEITO] Documentos e README principal atualizados:
+    - README.md, docs/CHANGELOG.md, docs/PLATAFORMAS.md, docs/JOGO.md, docs/PLANO_V23.md;
+    - docs/COMPARACAO_OPEN_VANBUREN.md, docs/LICENCAS_E_DIREITOS.md (Gradle Wrapper, Apache-2.0);
+    - novo docs/FALTA_NO_JOGO.md.
+10. [FEITO] Escuridao do menu: o seu menu_*.bmp esta normal. O registro da foto e da luz do menu continua no log, caso volte.
+
+PEDIDO DE 21:50
+11. [FEITO] Pasta reservada: a v22.3 ficou em M1\f3vb_22_3_zip, como voce organizou. A v22.4 vai para M1\f3vb_22_4_zip.
+12. [FEITO] Lista de tarefas: os passos 4 a 24, que ja estavam feitos, estao marcados como concluidos. As tarefas do v22.4 sao a 25 a 30.
+13. [DEPOIS - investigado e documentado] Tudo dos prints do original esta em docs/FALTA_NO_JOGO.md, lido nos 7.044 recursos da demo
+    e no English.stf:
+    - menu de contexto do clique direito:
+      - Talk/Look/Inv/Skill/Cancel = textos 154-158; Open/Close = 990-991;
+      - nao ha .int para ele (desenhado pelo codigo);
+    - efeitos:
+      - choque do Cattle Prod da insurgente = FX_WP_CattleProd_Idle_01 (o proprio prototipo da arma cita);
+      - tocha da entrada do Vault = FX_FireTorch_01;
+      - anel ciano de selecao = FX_Selection_Critter_Medium_01;
+      - luzes vermelhas = FX_ComputerBlinkRed_01 ou luzes LGTD (a conferir);
+      - brilho da porta;
+      - clarao, impactos e passos (lista completa dos 119 .veg);
+    - telas que faltam: AreaMap, MiniMap, AreaMapNote, AddNote, Feedback, CharGen_NAS;
+    - audio: presets .psf (raio de som, volume/tom aleatorio), grupos .gsf com ducking, musica interativa .sco/.pce;
+    - containers trancados com pericia, NPC com inventario, municao gasta e recarga.
+14. [FEITO] Inventario como os prints do original:
+    - "Total Weight X / Y":
+      - o peso e o GENT [5]; na demo SO a .223 Minigun tem peso: 70, o mesmo "70" do seu print;
+      - a carga e 25 + 25 x ST (275 com ST 10, como no print);
+    - resistencias em faixa "metade-maximo": a Power Armor da GIAR 32 24 12 0 36 12 -> Ball 16-32, Bio 12-24, Elec 6-12, EMP 0-0,
+      Heat 6-12, Norm 18-36, exatamente o print;
+    - "Damage 12-20 Elec / Range 6 / Ammo x/20" como o Cattle Prod do print:
+      - o dano vem da MUNICAO (GIAM);
+      - o pente vem do GIWP [6]/[7];
+    - mao vazia "Unarmed 1-2";
+    - o boneco do jogador GIRA no quadro da direita;
+    - o painel de atributos e pericias ja existia e confere com o print.
+    Autoteste (3 itens novos):
+    - Damage 12-24 Ball, Ammo 0/8 da .223 Autoloader;
+    - Total Weight 0 / 150;
+    - resistencia em faixa.
+15. [FEITO] Bug grave achado nessa investigacao: o GIWP [1]/[2] era lido como dano, mas e o TIPO DA MUNICAO. Agora:
+    - Minigun do Armstrong 12-24 (era 2-20);
+    - 9mm 5-12;
+    - Cattle Prod 12-20 (igual ao original);
+    - LANCA-CHAMAS 45-90: e o numero da demo, e a insurgente do lanca-chamas ficou perigosa como no original.
+    O soco do jogador ficou 1-2, como no inventario do original.
+16. [PARCIAL] Animacoes "mais lisas e em maior numero": medido. Cada humano tem 93 clipes; o F3VB usa 7 papeis e troca de clipe sem
+    misturar.
+    Faltam o blend de ~0,2 s e os clipes de:
+    - transicao;
+    - fidgets;
+    - equipar;
+    - esquiva, atordoado, derrubado;
+    - mancar, panico;
+    - variacoes de ataque.
+    Esta em docs/FALTA_NO_JOGO.md, secao 3; e o item 2 do plano do v23.
+17. [PARCIAL] Fidelidade de ~99%: o que ja bate com os prints foi conferido (inventario, numeros, combate). O que nao bate esta listado
+    com o recurso exato da demo, em docs/FALTA_NO_JOGO.md, na ordem do v23.
+    O circulo escuro em volta do jogador no Junktown e a nevoa de guerra (FogOfWar=1, "como a demo"); no navegador de mapas, sem nevoa,
+    o mapa aparece claro.
+18. [NAO, aguardando voce] A .so/APK no seu PC: so com a sua permissao, como combinado. Tudo o mais do 22.4 esta pronto (ver a mensagem).
+
+ARQUIVOS NOVOS OU MUDADOS (principais)
+- android/build_so.bat, build_so.sh, build_apk.bat, gradlew(.bat), gradle/wrapper/*, build.gradle, app/build.gradle,
+  app/src/main/cpp/CMakeLists.txt
+- viewer/build.bat
+- viewer/src/game_main.cpp: combate WASD, toque, inventario, navegador, versao v22.4
+- viewer/src/proto.h/.cpp: peso, municao, pente
+- viewer/src/actor.cpp: dano pela municao
+- viewer/src/gui.h/.cpp: text_of
+- viewer/src/log.cpp: logcat
+- viewer/src/platform_android.cpp: teclado, LEIA_ERRO, teclas
+- viewer/src/platform_x11.cpp, posix/windows.h: show_keyboard
+- docs/FALTA_NO_JOGO.md, CONFERENCIA_V22_4.txt, AUTOTESTE_WINE_V22_4.txt, AUTOTESTE_LINUX_GLES_V22_4.txt e os documentos do item 9
+
+CORRECOES DEPOIS DA ENTREGA (13/11, testadas por voce no aparelho)
+19. [FEITO] v22.4.1 - link da libf3vb.so.
+    - Causa: com o SDK em "C:\Users\PC GAMER" (pasta com espaco), o linker era chamado pelo nome curto CLANG_~1.EXE. Assim o clang
+      agia como compilador de C e nao juntava a libc++.
+    - Correcao: a libc++ agora entra explicita no CMakeLists.txt.
+20. [FEITO] v22.4.1 - seletor de pasta dentro do jogo (Android e Linux):
+    - pastas com resource.rht aparecem marcadas [DEMO];
+    - USE THIS FOLDER grava a pasta no F3VB.ini;
+    - no Android, o botao ALLOW FILE ACCESS pede o acesso a todos os arquivos (Android 11+) ou as permissoes de leitura/escrita
+      (Android 6..10).
+21. [FEITO] v22.4.2 - correcoes pelos logs do aparelho:
+    - a tela usa o tamanho real (2640x1280), nao mais 1280x800;
+    - o toque pega a posicao certa ao soltar, e o toque longo tambem conta;
+    - o app nao reaproveita mais o processo com o estado velho (era isso que fazia ele fechar sozinho e parar de responder);
+    - o F3VB.ini e gravado onde da para gravar;
+    - a Activity aguenta as trocas de tela.
+    Voce confirmou: "deu certo, tudo".

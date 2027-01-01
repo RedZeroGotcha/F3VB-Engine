@@ -35,6 +35,7 @@ std::string Stf::text(std::uint32_t id) const {
 }
 
 std::string Stf::text_cp1252(std::uint32_t id1) const {
+    if (!override_.empty()) { const auto it = override_.find(id1); if (it != override_.end()) return it->second; }   // v22: idioma
     if (!loaded_ || id1 == 0 || id1 > entries_.size()) return std::string();
     std::string s = raw_entry(id1 - 1);
     for (char& c : s) if (c == '\r' || c == '\t') c = ' ';

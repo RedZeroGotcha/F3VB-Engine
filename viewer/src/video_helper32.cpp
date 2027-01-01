@@ -12,6 +12,9 @@
 //                          depois, por quadro: u32 numero, largura*altura*4 bytes BGRA (linha de cima primeiro).
 // Codigo de saida: 0 ok, 2 argumentos, 3 sem binkw32.dll, 4 funcao ausente, 5 BinkOpen falhou, 6 pipe fechado (F3VB pulou o video).
 #define WIN32_LEAN_AND_MEAN
+#ifndef NOMINMAX
+#define NOMINMAX   // v23.3: sem isso o windows.h do MSVC define as macros min/max e quebra std::min/std::max (erro C2589)
+#endif
 #include <windows.h>
 #include <mmsystem.h>
 #include <dsound.h>

@@ -40,7 +40,12 @@ B3dMaterial material_top(R& r) {
     m.id = r.str16(); m.name = r.str16();
     m.floats = r.floats(18);
     m.blend = r.str16(); m.type = r.str16();
-    r.s32(); r.s32();
+    // v22.1 (open-vanburen, MIT): u32 mascara e, por bit ligado, valores f64 (bits 0..5: 1, 1, 2, 2, 3, 4 valores); depois u32.
+    // Com mascara 0 e o mesmo que o "s32 s32" de antes; com mascara (texturas animadas, discos de selecao...) o F3VB se perdia.
+    const std::uint32_t mask = r.u32();
+    static const int kVals[6] = {1, 1, 2, 2, 3, 4};
+    for (int b = 0; b < 6 && !r.bad; ++b) if (mask & (1u << b)) { if (!r.need(static_cast<std::size_t>(kVals[b]) * 8)) break; r.p += static_cast<std::size_t>(kVals[b]) * 8; }
+    r.s32();
     return m;
 }
 
@@ -54,7 +59,11 @@ B3dMaterial material44(R& r) {
     const std::int32_t nt = words[15];
     if (!r.bad && (nt < 0 || nt > 8)) { r.fail("contagem de texturas absurda (" + std::to_string(nt) + ") em " + std::to_string(r.p)); return m; }
     for (std::int32_t i = 0; i < nt && !r.bad; ++i) m.textures.push_back(r.str16());
-    r.u32();
+    // v22.1 (open-vanburen, MIT): depois das texturas vem u32 n2 e n2 textos ("1", "-", "Default"). Antes o F3VB lia so o n2 e
+    // nao os textos: a vaca (CR_Cow) tem n2 > 0 e quebrava com "lista de indices invalida".
+    const std::int32_t n2 = r.s32();
+    if (!r.bad && (n2 < 0 || n2 > 64)) { r.fail("contagem de nomes absurda (" + std::to_string(n2) + ")"); return m; }
+    for (std::int32_t i = 0; i < n2 && !r.bad; ++i) r.str16();
     return m;
 }
 
@@ -107,6 +116,75 @@ bool surface64(R& r, std::int32_t nv, bool weighted, int nbones, B3dSurface& s, 
     r.p += static_cast<std::size_t>(kk) * 4;
     r.p += static_cast<std::size_t>(kk);
     s.prims.push_back(std::move(pr));
+    return !r.bad;
+}
+
+
+// v22.1: caminho "cru" (flag 0) no formato GERAL descrito pelo open-vanburen (MIT, docs/G3D_FORMAT_FINDINGS.md), conferido nos arquivos:
+// vertice = pos[3] nrm[3] cor[4] (f32) + u32 nUV + nUV*(u,v) + u32 nW + nW*(u32 osso, f32 peso), tamanho VARIAVEL; depois
+// u32 ngrupos e, por grupo: u32 indice, lpstr material, u32 ntex + lpstr*, u32 0, u8 0xC9 (lista de triangulos), u32 kk, kk*u32, kk*u8.
+// A "familia 64" antiga era o caso nUV=2,nW=0 (ou nUV=1,nW=1) com 1 grupo; o console da Mesa e outros usam outras combinacoes.
+bool surface_raw(R& r, int nbones, B3dSurface& s, const std::vector<B3dMaterial>* tops) {
+    const std::int32_t nv = r.s32();
+    if (r.bad || nv < 0 || nv > 2000000) return false;
+    s.family = 64;
+    s.pos.resize(static_cast<std::size_t>(nv) * 3); s.nrm.resize(static_cast<std::size_t>(nv) * 3); s.col.resize(static_cast<std::size_t>(nv) * 4);
+    s.uv0.assign(static_cast<std::size_t>(nv) * 2, 0.f);
+    bool any_uv1 = false, any_w = false;
+    std::vector<float> uv1(static_cast<std::size_t>(nv) * 2, 0.f);
+    std::vector<std::vector<std::pair<int, float>>> inf(static_cast<std::size_t>(nv));
+    for (std::int32_t i = 0; i < nv; ++i) {
+        if (!r.need(40)) return false;
+        const std::uint8_t* q = r.d + r.p;
+        for (int k = 0; k < 3; ++k) { s.pos[static_cast<std::size_t>(i) * 3 + k] = fat(q + 4 * k); s.nrm[static_cast<std::size_t>(i) * 3 + k] = fat(q + 12 + 4 * k); }
+        for (int k = 0; k < 4; ++k) s.col[static_cast<std::size_t>(i) * 4 + k] = fat(q + 24 + 4 * k);
+        r.p += 40;
+        const std::int32_t nuv = r.s32();
+        if (r.bad || nuv < 0 || nuv > 4 || !r.need(static_cast<std::size_t>(nuv) * 8)) return false;
+        for (std::int32_t c = 0; c < nuv; ++c) {
+            const float u = fat(r.d + r.p), v = fat(r.d + r.p + 4); r.p += 8;
+            if (c == 0) { s.uv0[static_cast<std::size_t>(i) * 2] = u; s.uv0[static_cast<std::size_t>(i) * 2 + 1] = v; }
+            if (c == 1) { uv1[static_cast<std::size_t>(i) * 2] = u; uv1[static_cast<std::size_t>(i) * 2 + 1] = v; any_uv1 = true; }
+        }
+        const std::int32_t nw = r.s32();
+        if (r.bad || nw < 0 || nw > 8 || !r.need(static_cast<std::size_t>(nw) * 8)) return false;
+        for (std::int32_t c = 0; c < nw; ++c) {
+            const std::int32_t b = iat(r.d + r.p); const float w = fat(r.d + r.p + 4); r.p += 8;
+            if (b < 0 || (nbones > 0 && b >= nbones) || !(w == w)) return false;
+            if (w > 0) { inf[static_cast<std::size_t>(i)].push_back({b, w}); any_w = true; }
+        }
+    }
+    if (any_uv1) s.uv1 = std::move(uv1);
+    if (any_w) { s.influences = std::move(inf); s.bones_per_vertex = 1; s.weighted64 = true; }
+    const std::int32_t ng = r.s32();
+    if (r.bad || ng < 1 || ng > 256) return false;
+    for (std::int32_t g = 0; g < ng; ++g) {
+        r.u32();
+        const std::string key = r.str16();
+        const std::int32_t nt = r.s32();
+        if (r.bad || nt < 0 || nt > 8) return false;
+        std::vector<std::string> tex;
+        for (std::int32_t i = 0; i < nt && !r.bad; ++i) tex.push_back(r.str16());
+        r.u32();
+        const std::uint8_t marker = r.u8();
+        const std::int32_t kk = r.s32();
+        if (r.bad || marker != 0xC9 || kk < 0 || kk % 3 || r.p + static_cast<std::size_t>(kk) * 5 > r.n) return false;
+        B3dMaterial m;
+        m.name = key; m.blend = "OPAQUE"; m.textures = tex;
+        if (tops) for (const B3dMaterial& t : *tops) if (t.name == key || t.id == key) { m.id = t.id; m.blend = t.blend.empty() ? m.blend : t.blend; break; }
+        if (g == 0) s.lightmap = key;
+        s.materials.push_back(m);
+        B3dSurface::Prim pr;
+        pr.material = static_cast<int>(s.materials.size()) - 1;
+        pr.idx.resize(static_cast<std::size_t>(kk));
+        for (std::int32_t i = 0; i < kk; ++i) {
+            const std::int32_t ix = iat(r.d + r.p + 4 * static_cast<std::size_t>(i));
+            if (ix < 0 || ix >= std::max(nv, 1)) return false;
+            pr.idx[static_cast<std::size_t>(i)] = static_cast<std::uint32_t>(ix);
+        }
+        r.p += static_cast<std::size_t>(kk) * 5;
+        s.prims.push_back(std::move(pr));
+    }
     return !r.bad;
 }
 
@@ -178,6 +256,23 @@ bool surface(R& r, int nbones, B3dSurface& s, const std::vector<B3dMaterial>* to
         }
         return !r.bad;
     }
+    // v22.1: formato cru geral (variavel). Tenta logo apos os 3 bytes e com o cabecalho de 2 bytes (arquivos v3).
+    for (int back = 0; back <= 1; ++back) {
+        R a = r;
+        std::string ea;
+        a.err = &ea;
+        a.p -= static_cast<std::size_t>(back);
+        B3dSurface sa;
+        if (surface_raw(a, nbones, sa, tops)) {
+            // so aceita se o layout fixo antigo nao seria o mesmo (mantem os .f3m antigos iguais byte a byte): o resultado e o mesmo
+            // quando nUV=2/nW=0 com 1 grupo, entao tanto faz; prefere o geral
+            std::string* keep = r.err;
+            r = a; r.err = keep;
+            s = std::move(sa);
+            s.raw_general = true;
+            return true;
+        }
+    }
     // familia 64. Tentativa A (terreno, como no Python): numVerts depois do byte de tipo.
     {
         R a = r;
@@ -247,6 +342,7 @@ bool load_b3d(const std::uint8_t* data, std::size_t size, B3dModel& out, std::st
     err.clear();
     if (!data || size < 8 || std::memcmp(data, "B3D ", 4) != 0) { err = "nao comeca com 'B3D '"; return false; }
     out.signature.assign(reinterpret_cast<const char*>(data), 8);
+    out.v3 = size > 9 && data[8] == 0x03 && data[9] == 0x00;
     R r{data, size, 8, &err};
     while (r.p < size && !r.bad) {
         const std::uint8_t t = r.u8();

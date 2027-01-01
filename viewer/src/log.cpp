@@ -3,6 +3,9 @@
 #include <chrono>
 #include <cstdarg>
 #include <vector>
+#if defined(__ANDROID__)
+#include <android/log.h>   // v22.4: cada linha do log tambem vai para o logcat (adb logcat -s F3VB)
+#endif
 
 namespace f3v {
 
@@ -51,6 +54,9 @@ void Log::close() {
 }
 
 void Log::line(const std::string& s) {
+#if defined(__ANDROID__)
+    __android_log_write(ANDROID_LOG_INFO, "F3VB", s.c_str());
+#endif
     if (!f_) return;
     using namespace std::chrono;
     const auto now = system_clock::now();

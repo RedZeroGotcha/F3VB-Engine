@@ -483,7 +483,7 @@ static void test_chargen() {
     const int base1[13] = {80, 80, 80, 0, 75, 0, 0, 75, 0, 0, 0, 0, 0};
     const int total1[13] = {130, 130, 95, 15, 90, 15, 15, 90, 15, 15, 15, 15, 15};
     for (int k = 1; k <= 13; ++k) { CHECK(c.skill_base(k) == base1[k - 1]); CHECK(c.skill_total(k) == total1[k - 1]); }
-    const char* der1[14] = {"25", "150", "10", "5%", "0", "5", "+5", "55", "1/3", "15/1", "15", "0%", "0%", "0%"};
+    const char* der1[14] = {"25", "150", "10", "5%", "0", "5", "+5", "55", "1/3", "15/1", "15", "-0%", "-0%", "-0%"};
     for (int i = 1; i <= 14; ++i) CHECK(c.derived(i) == der1[i - 1]);
     CHECK(c.hit_points() == 100);
     // print 2 ("Test"): ST..IN 6, AG/LK 5, Firearms, Barter e Mechanics marcadas
@@ -495,8 +495,21 @@ static void test_chargen() {
     const int base2[13] = {100, 80, 80, 20, 75, 0, 20, 75, 0, 0, 0, 0, 0};
     const int total2[13] = {150, 130, 98, 38, 93, 18, 38, 93, 18, 18, 17, 17, 16};
     for (int k = 1; k <= 13; ++k) { CHECK(c.skill_base(k) == base2[k - 1]); CHECK(c.skill_total(k) == total2[k - 1]); }
-    const char* der2[14] = {"25", "175", "12", "5%", "0", "6", "+6", "58", "1/3", "17/1", "18", "0%", "0%", "0%"};
+    const char* der2[14] = {"25", "175", "12", "5%", "0", "6", "+6", "58", "1/3", "17/1", "18", "-0%", "-0%", "-0%"};
     for (int i = 1; i <= 14; ++i) CHECK(c.derived(i) == der2[i - 1]);
+    // v23.3: conferido no JOGO ORIGINAL rodando no Wine (criacao de personagem): AG 10 (os 5 pontos), resto 5; Firearms, Melee e
+    // Mechanics marcadas -> AP 30, Firearms/Melee 100/150, Unarmed 80/95, Mechanics 20/35, Security 0/20, Sneak 0/20, Steal 0/25
+    {
+        Character o;
+        for (int i = 0; i < 5; ++i) CHECK(o.inc(S_AG));
+        CHECK(o.toggle_tag(1) && o.toggle_tag(2) && o.toggle_tag(7) && o.ready());
+        const int b3[13] = {100, 100, 80, 0, 75, 0, 20, 75, 0, 0, 0, 0, 0};
+        const int t3[13] = {150, 150, 95, 15, 90, 15, 35, 90, 15, 15, 20, 20, 25};
+        for (int k = 1; k <= 13; ++k) { CHECK(o.skill_base(k) == b3[k - 1]); CHECK(o.skill_total(k) == t3[k - 1]); if (o.skill_total(k) != t3[k - 1]) std::printf("   pericia %d: F3VB %d, original %d\n", k, o.skill_total(k), t3[k - 1]); }
+        const char* d3[14] = {"30", "150", "10", "5%", "0", "5", "+5", "55", "1/3", "15/1", "15", "-0%", "-0%", "-0%"};
+        for (int i = 1; i <= 14; ++i) CHECK(o.derived(i) == d3[i - 1]);
+        CHECK(o.hit_points() == 100);
+    }
     // regras de limite
     CHECK(c.dec(S_IN) && c.points == 1 && c.inc(S_IN));
     Character d;

@@ -1,0 +1,3 @@
+// F3VB Engine - Android (v22.4). Abra a pasta "android" no Android Studio (testado para Narwhal 2025.1.1) ou rode gradlew.bat assembleDebug.
+// AGP 8.7.3 + Gradle 8.11.1 (gradle\wrapper) + NDK 27.3.13750724 + CMake 3.22.1 do SDK.
+plugins { id 'com.android.application' version '8.7.3' apply false }

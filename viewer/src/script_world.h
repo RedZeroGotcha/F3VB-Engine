@@ -69,6 +69,9 @@ struct DialogLine { std::string who; std::int32_t text_id = 0; std::string text;
 struct DialogChoice { std::int32_t reply_id = 0, text_id = 0; std::string text, action_fn, link_fn; std::int32_t color = -1; };
 // Tira os codigos de cor "{c255}" do texto do .stf e devolve a ultima cor (COLORREF) em `color` (-1 se nao ha).
 std::string strip_color_codes(const std::string& s, std::int32_t& color);
+// v22.3: nome do jogador para o <CHARNAME> dos textos (o F3.exe so troca este token; os outros <...> do .stf nao aparecem na demo)
+void set_text_charname(const std::string& cp1252_name);
+void set_text_tokens(std::map<std::string, std::string> t);      // v24.3: <DEVILDOG>, <DOGNAME>... (tokens.TOK da demo: NOME=texto do .stf) e <DAMN>, <FUCK>... (palavrao ou a versao leve)
 
 class DialogSession {
 public:

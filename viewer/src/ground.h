@@ -34,6 +34,18 @@ public:
     bool walkable(float x0, float z0, float y0, float x1, float z1, float* y_end = nullptr) const;
     // Caminho a pe (pontos x,z; o ultimo e o destino). false = sem caminho (fica vazio).
     bool path(float sx, float sz, float sy, float tx, float tz, std::vector<float>& out_xz, int max_nodes = 60000) const;
+    // v22: grade de colisao do mapa (.col / RT 1700, 2 celulas por unidade; formato e valores do open-vanburen, MIT):
+    // 44 = pegada de objetos/veiculos, 47 = bloqueado (paredes, penhascos, fora do mapa). Usada no walkable/path quando ligada.
+    bool use_col = true;
+    bool col_loaded() const { return !col_.empty(); }
+    bool blocked(float x, float z) const;
+    int col_value(float x, float z) const;              // -1 fora da grade
+    // v23.3: obstaculos que mudam durante o jogo (portas fechadas): retangulo do modelo (x0..x1, z0..z1 nas coordenadas do modelo)
+    // girado pelo yaw e escalado por k, como Actor::model_matrix. Valem mesmo com a grade .col desligada.
+    struct Blocker { float px, pz, c, s, k, x0, x1, z0, z1; };
+    void set_blockers(std::vector<Blocker> b) { blockers_ = std::move(b); }
+    std::size_t blockers() const { return blockers_.size(); }
+    bool blocked_dynamic(float x, float z) const;
 
 private:
     struct Tri { float a[3], b[3], c[3]; };
@@ -42,6 +54,8 @@ private:
     float x0_ = 0, z0_ = 0, x1_ = 0, z1_ = 0, cell_ = 4;
     int nx_ = 0, nz_ = 0;
     template <class F> void each_at(float x, float z, F&& f) const;
+    std::vector<std::uint8_t> col_; std::uint32_t col_w_ = 0, col_h_ = 0; float col_x0_ = 0, col_z0_ = 0;
+    std::vector<Blocker> blockers_;
 };
 
 }  // namespace f3v

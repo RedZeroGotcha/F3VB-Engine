@@ -20,6 +20,7 @@ struct B3dMaterial {
 struct B3dSurface {
     int family = 44;                                // 44 ou 64
     bool weighted64 = false;                        // variante "64 com pesos" (ver acima)
+    bool raw_general = false;                       // v23.2: veio do caminho cru geral (os props/efeitos v3: guardados a 1/10 da escala do mundo)
     std::vector<float> pos, nrm, col, uv0, uv1;     // nv*3, nv*3, nv*4 (0..1), nv*2, nv*2 (so familia 64 sem pesos)
     int bones_per_vertex = 0;
     std::vector<std::vector<std::pair<int, float>>> influences;   // por vertice: (osso, peso) com osso >= 0 e peso > 0
@@ -43,6 +44,7 @@ struct B3dBone { std::string name; int unk = 0, flag = 0; float t[3] = {0, 0, 0}
 struct B3dModel {
     std::string signature, coordinate_system;
     float global_scale = 1, coordinate_scale = 0;
+    bool v3 = false;                                // v23.2: cabecalho "versao 3" (bytes 8-9 = 03 00, como o open-vanburen le): props/efeitos antigos
     std::vector<B3dMaterial> materials;
     std::vector<B3dBone> bones;
     std::vector<B3dNode> roots;

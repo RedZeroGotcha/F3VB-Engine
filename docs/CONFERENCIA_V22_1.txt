@@ -1,0 +1,52 @@
+F3VB Engine v22.1 - CONFERENCIA (sua mensagem do v22.1, item por item)
+Legenda: [FEITO] testado na sandbox | [PARCIAL] feito em parte (explicado) | [FALTA] nao feito
+
+=== 1. "Fazer tudo do v23" ===
+- Inventario de verdade                                                   [FEITO] itens da demo (icone, nome, descricao), equipar/tirar/
+  largar/ordenar, containers (prateleira do Vault: 11 itens), boneco 3D no quadro, SPECIAL/pericias/armas preenchidos. Peso e
+  resistencias das armaduras ainda "-"/"0%" (GITM/GIAR nao decodificados)                         -> print 8_inventario
+- Pontos de acao                                                          [FEITO] AP = 20+AG em pips, ataque gasta o AP da arma
+  (tempo real: a barra enche em 4 s; combate por turnos nao foi feito)
+- Object Browser e Map Browser com animacoes                              [FEITO] F3VB.exe --navegador ou F9 no menu (print)
+- Luzes, nevoa de guerra e telhados (open-vanburen)                       [PARCIAL] nevoa de guerra FEITA (print 5_mapa); telhados
+  (EMTR tipo 6) e luzes LGTD/LVLD NAO feitos (os lightmaps da demo ja iluminam)
+- Console da Mesa e vaca                                                  [FEITO] os dois modelos montam agora (B3D: 3911/3916, todas as
+  157 entidades); o script do console abre a porta grande do Junktown
+- Portas trancadas por script                                             [FEITO] Door02 do Vault trancada ("The door is locked."),
+  Use Skill + Security Kit destranca; so portas com script se usam (como no original)
+
+=== 2. Logo F3 do menu mais para a esquerda e para baixo ===                [FEITO] MenuLogo=left (padrao) | right (original)
+
+=== 3. Build Linux em AppImage, salvo no PC ===                             [PARCIAL] F3VB_Engine-v22.1-x86_64.AppImage gerada e
+  testada aqui (GLES 3.2 + conferencia). O jogo COMPLETO ainda e so Windows; a AppImage traz o F3VB mobile (mapas 3D, controles).
+
+=== 4. Todos os botoes e acoes do jogo funcionam? (PC e Android) ===
+  PC: Inventory [FEITO], Character [FEITO], Options [FEITO], Use Skill [FEITO: Security], Sneak [FEITO], Weapon 1/2 [FEITO: modo ataque],
+      Pip-Boy [PARCIAL: a tela abre sem dados], Esc menu/salvar/carregar [FEITO desde o v20], portas/containers/console/viagem [FEITO]
+  Android: direcional, girar/inclinar, zoom +/-, girar </>, proximo mapa [FEITO no Linux com o mesmo codigo]; o APK nao foi
+      compilado aqui (sem NDK); o codigo passou na checagem de sintaxe com os cabecalhos EGL/GLES reais
+
+=== 5. Bugs do v21 ===
+- Mortos com os ossos tortos                    [FEITO] corpo assentado no chao no fim da animacao (0,29 un.); ragdoll corrigido
+- Nome cru sob o mouse                          [FEITO] nome do .stf (GENT) ou nome do arquivo arrumado ("Communist Insurgent")
+- Duas barras de vida no mesmo NPC              [PARCIAL] nao reproduzi: o codigo desenha 1 por NPC. Mande print se voltar
+- NPC do lanca-chamas ataca colado              [FEITO] alcance real da arma (30), 9mm 20, minigun 50, faca corpo a corpo
+- "Voce morreu." em portugues                   [FEITO] ingles por padrao (Language=en)
+- Inventario "88", "Unarmed" 2x, lista de ordenar aberta, quadro vazio   [FEITO] (print)
+- Borda do mapa nos cantos com o zoom aberto    [FEITO] o zoom fecha ate a pegada caber no mapa
+- Dica da criacao cortada ("viev")              [FEITO] a letra diminui ate caber
+- Tracos nao mudam os numeros                   [FEITO] os 16 tracos pelo texto do English.stf
+
+=== Pedidos extras da mensagem ===
+- Sem modo autoteste: logs automaticos de GPU, cores, fisica, 3D, entidades, crash   [FEITO] sempre ligados; travamento -> crash_*.txt
+  + .dmp (testado com --teste-crash). O --autoteste ficou so como ferramenta minha de desenvolvimento.
+- Android: logs em Download com o mesmo nome do PC        [FEITO no codigo] Download/F3VB/logs/f3vb_log_<data>.txt (nao rodado num celular)
+- Comparar a cobertura de arquivos com o open-vanburen    [FEITO] tabela em docs/OPEN_VANBUREN.md
+- Combate e inimigos hostis atacando direto               [FEITO] insurgentes (time 3) atacam ao ver o jogador; som de inicio de combate
+- UI de dialogo do open-vanburen                          [FEITO] retratos (NPC e jogador) + boneco 3D da cabeca (print 9_dialogo)
+
+=== Testes ===
+- Teste de desenvolvimento no wine: TUDO OK (47 itens) -> docs/AUTOTESTE_WINE_V22_1.txt
+- F3VBCheck --tudo: OK | modelos: 157 montados, 0 falhas | B3D 3911/3916
+- test_core, v12, f3map, script, ui, v20, v21: OK
+- AppImage: --check OK, janela GLES 3.2 OK

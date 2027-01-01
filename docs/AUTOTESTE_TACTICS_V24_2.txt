@@ -1,0 +1,207 @@
+F3VB Engine v24.2 | sandbox | dados: copia do autor (nenhum dado vai no pacote)
+
+== Robo de missoes por atalho (test_ft_plan)
+mission01.mis    fins bons 3 de 3 | objetivos 1 de 1 [ok]
+      filmes: movie/secondary.bik
+mission02.mis    fins bons 1 de 1 | objetivos 2 de 2 [ok]
+mission03.mis    fins bons 3 de 3 | objetivos 2 de 2 [ok]
+mission04.mis    fins bons 1 de 1 | objetivos 2 de 2 [ok]
+mission05.mis    fins bons 1 de 1 | objetivos 1 de 1 [ok]
+mission06.mis    fins bons 1 de 1 | objetivos 1 de 1 [ok]
+mission07.mis    fins bons 2 de 2 | objetivos 2 de 2 [ok]
+mission08.mis    fins bons 1 de 1 | objetivos 1 de 1 [ok]
+mission09.mis    fins bons 1 de 1 | objetivos 2 de 2 [ok]
+mission10.mis    fins bons 1 de 1 | objetivos 4 de 4 [ok]
+mission11.mis    fins bons 2 de 2 | objetivos 1 de 2 [ok]
+mission12.mis    fins bons 1 de 1 | objetivos 1 de 1 [ok]
+mission15.mis    fins bons 1 de 1 | objetivos 2 de 2 [ok]
+mission16.mis    fins bons 1 de 1 | objetivos 1 de 1 [ok]
+mission17.mis    fins bons 2 de 2 | objetivos 1 de 1 [ok]
+mission19.mis    fins bons 1 de 1 | objetivos 2 de 2 [ok]
+mission21.mis    fins bons 1 de 1 | objetivos 2 de 2 [ok]
+mission22.mis    fins bons 1 de 1 | objetivos 2 de 2 [ok]
+mission23.mis    fins bons 1 de 1 | objetivos 1 de 1 [ok]
+mission24.mis    fins bons 1 de 1 | objetivos 2 de 2 [ok]
+      filmes: movie/nuked_brahmin.bik
+mission25.mis    fins bons 1 de 1 | objetivos 0 de 1 [ok]
+mission26.mis    fins bons 5 de 5 | objetivos 0 de 0 [ok]
+      filmes: movie/end_movie.bik;movie/end_a.bik
+bunker01.mis     fins bons 2 de 2 | objetivos 0 de 0 [ok]
+bunker02.mis     fins bons 2 de 2 | objetivos 0 de 0 [ok]
+bunker03.mis     fins bons 2 de 2 | objetivos 0 de 0 [ok]
+bunker04.mis     fins bons 2 de 2 | objetivos 0 de 0 [ok]
+bunker05.mis     fins bons 2 de 2 | objetivos 0 de 0 [ok]
+      filmes: movie/ss05.bik
+tut1.mis         fins bons 0 de 0 | objetivos 0 de 0 [sem fim no arquivo]
+      sem grade de saida no mapa
+tut2a.mis        fins bons 0 de 0 | objetivos 0 de 0 [sem fim no arquivo]
+      sem grade de saida no mapa
+tut2b.mis        fins bons 0 de 0 | objetivos 0 de 0 [sem fim no arquivo]
+      sem grade de saida no mapa
+tut2c.mis        fins bons 0 de 0 | objetivos 0 de 0 [sem fim no arquivo]
+      sem grade de saida no mapa
+missiont01.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missiont02.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missiont03.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missiont04.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missionz01.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz02.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz03.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz04.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz05.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz06.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz07.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz08.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz09.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missionz10.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz11.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz12.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missionz14.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missionz15.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz16.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missionz17.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missionz18.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz19.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz20.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missionz21.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missionz22.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missionz23.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz24.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missionz25.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+missionz26.mis   fins bons 1 de 1 | objetivos 0 de 0 [ok]
+missionz27.mis   fins bons 1 de 0 | objetivos 0 de 0 [ok]
+      saiu pela grade
+test_ft_plan: 61 de 61 missoes terminadas; fins 58 de 58; objetivos 33 de 35
+
+== Campanha jogada de verdade (test_ft_plan --luta, 5 tentativas por missao; parado por mim durante a missao 4)
+
+      tentativa 1: esquadrao morto | 26 min de jogo, 13 mortos pelo esquadrao, 0 de 3 vivos, objetivos 0 de 1, nivel 2, salvou 46 e carregou 188
+      tentativa 2: esquadrao morto | 15 min de jogo, 7 mortos pelo esquadrao, 0 de 3 vivos, objetivos 0 de 1, nivel 2, salvou 14 e carregou 135
+      tentativa 3: VENCEU | 22 min de jogo, 12 mortos pelo esquadrao, 3 de 3 vivos, objetivos 1 de 1, nivel 2, salvou 3 e carregou 12
+      base: 8 recrutas, 77 itens no intendente
+mission01.mis    [VENCEU]
+
+      tentativa 1: esquadrao morto | 58 min de jogo, 23 mortos pelo esquadrao, 0 de 6 vivos, objetivos 0 de 2, nivel 4, salvou 9 e carregou 160
+      tentativa 2: esquadrao morto | 36 min de jogo, 9 mortos pelo esquadrao, 0 de 6 vivos, objetivos 0 de 2, nivel 4, salvou 20 e carregou 240
+      tentativa 3: tempo esgotado | 150 min de jogo, 16 mortos pelo esquadrao, 4 de 6 vivos, objetivos 2 de 2, nivel 4, salvou 22 e carregou 240
+      tentativa 4: esquadrao morto | 58 min de jogo, 19 mortos pelo esquadrao, 0 de 6 vivos, objetivos 0 de 2, nivel 4, salvou 20 e carregou 240
+      tentativa 5: sem saber continuar | 106 min de jogo, 27 mortos pelo esquadrao, 1 de 6 vivos, objetivos 2 de 2, nivel 4, salvou 169 e carregou 119
+mission02.mis    [NAO VENCEU]
+
+      tentativa 1: esquadrao morto | 10 min de jogo, 4 mortos pelo esquadrao, 0 de 6 vivos, objetivos 0 de 2, nivel 4, salvou 1 e carregou 40
+      tentativa 2: esquadrao morto | 17 min de jogo, 12 mortos pelo esquadrao, 0 de 6 vivos, objetivos 0 de 2, nivel 4, salvou 1 e carregou 40
+      tentativa 3: esquadrao morto | 16 min de jogo, 4 mortos pelo esquadrao, 0 de 6 vivos, objetivos 0 de 2, nivel 4, salvou 1 e carregou 40
+      tentativa 4: esquadrao morto | 11 min de jogo, 6 mortos pelo esquadrao, 0 de 6 vivos, objetivos 0 de 2, nivel 4, salvou 1 e carregou 40
+      tentativa 5: esquadrao morto | 15 min de jogo, 5 mortos pelo esquadrao, 0 de 6 vivos, objetivos 0 de 2, nivel 4, salvou 1 e carregou 40
+mission03.mis    [NAO VENCEU]
+
+      tentativa 1: esquadrao morto | 26 min de jogo, 10 mortos pelo esquadrao, 0 de 6 vivos, objetivos 1 de 2, nivel 4, salvou 8 e carregou 84
+      tentativa 2: tempo esgotado | 150 min de jogo, 25 mortos pelo esquadrao, 2 de 6 vivos, objetivos 2 de 2, nivel 4, salvou 27 e carregou 169
+      tentativa 3: esquadrao morto | 54 min de jogo, 14 mortos pelo esquadrao, 0 de 6 vivos, objetivos 1 de 2, nivel 4, salvou 12 e carregou 103
+== Salvar e carregar (test_ft_save)
+test_ft_save: 27 ok, 0 falha(s)
+
+== Gatilhos das 115 missoes (test_ft_story)
+missoes do jogo terminadas por atalho: 17; mapas 115; test_ft_story: 150 ok, 0 falha(s)
+
+== Linux Vulkan (--tactics-teste)
+[21:10:35.557] tactics-teste: filme movie/ss00.bik
+[21:10:54.337] tactics-teste: janela de saque aberta
+[21:10:54.597] tactics-teste: [ok] missions/skirmish/junkyard.mis | 302 quadros, media 17.4 fps, pior 160 ms | andou 93, mortes 0 | 649 ladrilhos, 10 sprites, 1 desenhos, ordem 0.16 ms, textura 40 MB, carregou em 0.74 s
+[21:11:12.938] tactics-teste: [ok] missions/skirmish/junkyard.mis | 316 quadros, media 18.2 fps, pior 90 ms | andou 81, mortes 0 | 593 ladrilhos, 3 sprites, 1 desenhos, ordem 0.14 ms, textura 40 MB, carregou em 0.75 s
+[21:11:31.075] tactics-teste: [ok] missions/assault/lost vault.mis | 358 quadros, media 20.7 fps, pior 138 ms | andou 31, mortes 1 | 603 ladrilhos, 11 sprites, 1 desenhos, ordem 0.14 ms, textura 24 MB, carregou em 0.51 s
+[21:11:49.256] tactics-teste: janela de saque aberta
+[21:11:49.535] tactics-teste: [ok] missions/skirmish/high noon.mis | 361 quadros, media 20.8 fps, pior 87 ms | andou 179, mortes 1 | 554 ladrilhos, 4 sprites, 1 desenhos, ordem 0.12 ms, textura 40 MB, carregou em 0.90 s
+[21:11:51.613] tactics-teste: filme movie/secondary.bik
+[21:12:08.954] tactics-teste: [ok] campaigns/missions/core/mission01.mis | 338 quadros, media 19.5 fps, pior 111 ms | andou 102, mortes 1 | 694 ladrilhos, 4 sprites, 1 desenhos, ordem 0.16 ms, textura 44 MB, carregou em 1.78 s
+[21:12:27.737] tactics-teste: [ok] campaigns/missions/core/mission02.mis | 399 quadros, media 23.0 fps, pior 100 ms | andou 96, mortes 0 | 537 ladrilhos, 1 sprites, 1 desenhos, ordem 0.09 ms, textura 40 MB, carregou em 1.25 s
+[21:12:46.696] tactics-teste: [ok] campaigns/missions/core/bunker01.mis | 330 quadros, media 19.0 fps, pior 92 ms | andou 30, mortes 0 | 674 ladrilhos, 2 sprites, 1 desenhos, ordem 0.12 ms, textura 24 MB, carregou em 1.36 s
+[21:13:06.796] tactics-teste: [ok] campaigns/missions/core/mission04.mis | 256 quadros, media 14.8 fps, pior 250 ms | andou 168, mortes 0 | 957 ladrilhos, 2 sprites, 4 desenhos, ordem 0.15 ms, textura 76 MB, carregou em 2.18 s
+[21:13:07.264] tactics-teste: campanha: nova: [ok] 
+[21:13:09.774] tactics-teste: filme movie/secondary.bik
+[21:13:13.903] tactics-teste: campanha: missao 1: [ok] 
+[21:13:14.925] tactics-teste: campanha: turnos: [ok] 
+[21:13:23.948] tactics-teste: campanha: volta da vez: [ok] 
+[21:13:24.481] tactics-teste: campanha: mapa-mundi: [ok] 
+[21:13:25.673] tactics-teste: campanha: salvar e ler: [ok] 
+[21:13:26.510] tactics-teste: campanha: viajar: [ok] 
+[21:13:33.573] tactics-teste: campanha: base: [ok] 
+[21:13:34.617] tactics-teste: campanha: limpar: [ok] 
+[21:13:34.649] tactics-teste: 9 cena(s), 0 falha(s), 2 saque(s)
+
+== Windows Vulkan pelo Wine
+saida 0
+[23:42:05.652] F3VB Engine v24.2 | exe em Z:\tmp\w_vk | argumentos: "--tactics-teste"
+[23:42:05.904] renderer: vulkan (Vulkan 1.4) | Mesa | llvmpipe (LLVM 20.1.2, 256 bits) | Vulkan 1.4.318 | driver 25.2.8 | MSAA 0x | anisotropico 16x | vsync sim
+[23:42:06.250] tactics-teste: filme movie/intro.bik
+[23:42:06.250] tactics-teste: filme movie/ss00.bik
+[23:42:24.501] tactics-teste: janela de saque aberta
+[23:42:24.832] tactics-teste: [ok] missions/skirmish/junkyard.mis | 346 quadros, media 20.0 fps, pior 122 ms | andou 93, mortes 0 | 848 ladrilhos, 13 sprites, 1 desenhos, ordem 0.19 ms, textura 40 MB, carregou 
+[23:42:42.691] tactics-teste: janela de saque aberta
+[23:42:42.978] tactics-teste: [ok] missions/skirmish/junkyard.mis | 319 quadros, media 18.4 fps, pior 118 ms | andou 94, mortes 1 | 1026 ladrilhos, 6 sprites, 1 desenhos, ordem 0.16 ms, textura 40 MB, carregou 
+[23:43:01.115] tactics-teste: [ok] missions/assault/lost vault.mis | 457 quadros, media 26.4 fps, pior 94 ms | andou 31, mortes 0 | 758 ladrilhos, 10 sprites, 1 desenhos, ordem 0.23 ms, textura 24 MB, carregou 
+[23:43:19.326] tactics-teste: [ok] missions/skirmish/high noon.mis | 440 quadros, media 25.4 fps, pior 113 ms | andou 150, mortes 1 | 808 ladrilhos, 3 sprites, 1 desenhos, ordem 0.13 ms, textura 40 MB, carregou
+[23:43:21.088] tactics-teste: filme movie/secondary.bik
+[23:43:38.411] tactics-teste: [ok] campaigns/missions/core/mission01.mis | 414 quadros, media 23.9 fps, pior 221 ms | andou 101, mortes 1 | 900 ladrilhos, 4 sprites, 1 desenhos, ordem 0.17 ms, textura 44 MB, ca
+[23:43:56.534] tactics-teste: janela de saque aberta
+[23:43:56.837] tactics-teste: [ok] campaigns/missions/core/mission02.mis | 483 quadros, media 27.9 fps, pior 129 ms | andou 154, mortes 1 | 683 ladrilhos, 4 sprites, 1 desenhos, ordem 0.14 ms, textura 40 MB, ca
+[23:44:15.407] tactics-teste: [ok] campaigns/missions/core/bunker01.mis | 421 quadros, media 24.3 fps, pior 73 ms | andou 30, mortes 0 | 912 ladrilhos, 6 sprites, 1 desenhos, ordem 0.19 ms, textura 24 MB, carre
+[23:44:34.856] tactics-teste: [ok] campaigns/missions/core/mission04.mis | 319 quadros, media 18.4 fps, pior 122 ms | andou 187, mortes 0 | 1189 ladrilhos, 2 sprites, 4 desenhos, ordem 0.19 ms, textura 76 MB, c
+[23:44:35.197] tactics-teste: campanha: nova: [ok] 
+[23:44:37.049] tactics-teste: filme movie/secondary.bik
+[23:44:41.297] tactics-teste: campanha: missao 1: [ok] 
+[23:44:42.322] tactics-teste: campanha: turnos: [ok] 
+[23:44:51.330] tactics-teste: campanha: volta da vez: [ok] 
+[23:44:51.865] tactics-teste: campanha: mapa-mundi: [ok] 
+[23:44:53.005] tactics-teste: campanha: salvar e ler: [ok] 
+[23:44:53.884] tactics-teste: campanha: viajar: [ok] 
+[23:45:00.661] tactics-teste: campanha: base: [ok] 
+[23:45:01.680] tactics-teste: campanha: limpar: [ok] 
+[23:45:01.700] tactics-teste: 9 cena(s), 0 falha(s), 3 saque(s)
+
+== Windows Direct3D 12 pelo Wine
+saida 0
+[21:01:42.346] F3VB Engine v24.2 | exe em Z:\tmp\w_dx | argumentos: "--tactics-teste"
+[21:01:46.105] renderer: d3d12 (Direct3D 12) | NVIDIA | NVIDIA GeForce GTX 470 | Direct3D 12, nivel 11_1 | MSAA 0x | anisotropico 16x | vsync sim
+[21:01:46.552] tactics-teste: filme movie/intro.bik
+[21:01:46.552] tactics-teste: filme movie/ss00.bik
+[21:02:04.647] tactics-teste: janela de saque aberta
+[21:02:04.968] tactics-teste: [ok] missions/skirmish/junkyard.mis | 303 quadros, media 17.5 fps, pior 245 ms | andou 93, mortes 0 | 848 ladrilhos, 14 sprites, 1 desenhos, ordem 0.11 ms, textura 40 MB, carregou 
+[21:02:22.947] tactics-teste: janela de saque aberta
+[21:02:23.278] tactics-teste: [ok] missions/skirmish/junkyard.mis | 297 quadros, media 17.1 fps, pior 250 ms | andou 93, mortes 0 | 823 ladrilhos, 4 sprites, 1 desenhos, ordem 0.11 ms, textura 40 MB, carregou e
+[21:02:41.695] tactics-teste: [ok] missions/assault/lost vault.mis | 340 quadros, media 19.7 fps, pior 250 ms | andou 31, mortes 0 | 758 ladrilhos, 9 sprites, 1 desenhos, ordem 0.15 ms, textura 24 MB, carregou 
+[21:03:00.006] tactics-teste: [ok] missions/skirmish/high noon.mis | 343 quadros, media 19.7 fps, pior 250 ms | andou 144, mortes 1 | 863 ladrilhos, 5 sprites, 1 desenhos, ordem 0.11 ms, textura 40 MB, carregou
+[21:03:01.594] tactics-teste: filme movie/secondary.bik
+[21:03:19.105] tactics-teste: [ok] campaigns/missions/core/mission01.mis | 312 quadros, media 17.9 fps, pior 250 ms | andou 100, mortes 1 | 894 ladrilhos, 5 sprites, 1 desenhos, ordem 0.11 ms, textura 44 MB, ca
+[21:03:37.536] tactics-teste: [ok] campaigns/missions/core/mission02.mis | 375 quadros, media 21.7 fps, pior 219 ms | andou 63, mortes 0 | 722 ladrilhos, 2 sprites, 1 desenhos, ordem 0.08 ms, textura 40 MB, car
+[21:03:56.160] tactics-teste: [ok] campaigns/missions/core/bunker01.mis | 319 quadros, media 18.3 fps, pior 236 ms | andou 30, mortes 0 | 912 ladrilhos, 6 sprites, 1 desenhos, ordem 0.11 ms, textura 24 MB, carr
+[21:04:16.187] tactics-teste: [ok] campaigns/missions/core/mission04.mis | 261 quadros, media 14.9 fps, pior 250 ms | andou 109, mortes 0 | 1238 ladrilhos, 1 sprites, 3 desenhos, ordem 0.17 ms, textura 76 MB, c
+[21:04:16.554] tactics-teste: campanha: nova: [ok] 
+[21:04:18.997] tactics-teste: filme movie/secondary.bik
+[21:04:23.178] tactics-teste: campanha: missao 1: [ok] 
+[21:04:24.287] tactics-teste: campanha: turnos: [ok] 
+[21:04:33.288] tactics-teste: campanha: volta da vez: [ok] 
+[21:04:33.958] tactics-teste: campanha: mapa-mundi: [ok] 
+[21:04:34.918] tactics-teste: campanha: salvar e ler: [ok] 
+[21:04:35.921] tactics-teste: campanha: viajar: [ok] 
+[21:04:42.831] tactics-teste: campanha: base: [ok] 
+[21:04:43.965] tactics-teste: campanha: limpar: [ok] 
+[21:04:43.968] tactics-teste: 9 cena(s), 0 falha(s), 2 saque(s)
+
+== 41 telas originais, Direct3D 12 pelo Wine
+[23:45:34.296] tactics-telas: 41 telas
+Memoria: 41 telas, 115 mapas e 27 salvamentos com AddressSanitizer e UBSan: 0 erros

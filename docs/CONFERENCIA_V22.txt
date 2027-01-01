@@ -1,0 +1,58 @@
+F3VB Engine v22 - CONFERENCIA (cada pedido da sua mensagem e das 5 imagens, e do PLANO_V22.md)
+Legenda: [FEITO] testado na sandbox | [PARCIAL] feito em parte (explicado) | [FALTA] nao feito (vai para o v23)
+
+=== Sua mensagem (v22) ===
+1. "Fixar esse 'filtro' ou cor meio azulada nos botoes de menu"                           [FEITO]
+   O azulado era a pele "Selected" do proprio f3_front_end_buttons.tga. Agora o botao sob o mouse e o MESMO botao, mais claro
+   (soma 92,84,60). MenuHoverOriginal=1 volta a pele original. Print: menu com "LOAD SAVED GAME" sob o mouse.
+   "mover eles mais pra direita, mais em cima desse metal que segura a ferrovia"            [FEITO]
+   Em tela larga os botoes eram centralizados no 4:3 e ficavam fora da cena; agora ficam presos a cena (x 26 de 1024 do quadro do
+   menu), em cima da estrutura de metal. MenuButtonsOffsetX=<pixels> ajusta se quiser mais para a direita.
+   "suporte ingles e portugues total no jogo e caixas de dialogo"                             [PARCIAL]
+   Language=en (padrao) | pt. 247 textos da interface traduzidos (lang/pt-BR.txt) + todas as mensagens do F3VB (tr()).
+   Testado: criacao de personagem em portugues (print). Falta: as falas dos dialogos (o mecanismo e o mesmo, faltam os textos) e
+   os botoes do menu, que sao imagens com o texto em ingles.
+   "ragdoll (desligado por padrao) e ptbr e eng via .ini"                                      [FEITO]  Ragdoll=0, Language=en
+2. "Reorganizar as pastas da build e deixar so F3VB.exe aparecendo"                          [FEITO]
+   build\ = F3VB.exe + lang\ (+ F3VB.ini/logs\/saves\ criados pelo jogo); build\ferramentas\ = os outros .exe e testes; build\_cmake\.
+   Testado: o jogo acha o F3VBVideo32.exe em ferramentas\ (log "videos: ajudante ok"); CMake conferido no Linux.
+3. open-vanburen (MIT), creditado (third_party/open-vanburen, LICENCAS, README, CHANGELOG, docs/OPEN_VANBUREN.md)  [FEITO]
+   - "Arquivos que a gente nao descobriu": .col (o nosso .rle) com o formato certo (bug da linha 0 corrigido) e os valores
+     44/47 usados como colisao                                                                 [FEITO]
+   - luzes LGTD/LVLD, nevoa de guerra, telhados, sndconf                                       [FALTA] registrado (v23)
+   - "Build Linux e Windows juntas"                                                            [PARCIAL]
+     Linux: nucleo, ferramentas, testes, F3VBCheck e o F3VBMobileLinux (GLES 3.2) compilam e rodam. O jogo completo ainda e so Windows.
+   - "OpenGL 4.6 + OpenGL ES 3.2, renderer=gl46|gles32 (gl46 padrao)"                         [PARCIAL]
+     Renderer= no F3VB.ini (gl46 padrao). gles32 = F3VB mobile (Linux/Android), testado com GLES 3.2 real (Mesa). No F3VB.exe do Windows
+     continua o contexto do driver: GLES no Windows exige ANGLE/EGL (bibliotecas de fora, que voce nao quer).
+   - "Object Browser e Map Browser com animacao"                                               [FALTA] (v23, item 6)
+   - "caixa de dialogo, corrigir o inventario"                                                 [FALTA] inventario de verdade no v23
+   - "sem SDL e GLEW, algo puro"                                                               [FEITO] nada de fora (so EGL/GLES/X11/NDK do sistema)
+4. "O jogo continua meio escuro no main menu nos personagens e no letreiro do trem"          [PARCIAL]
+   No wine bate com o original. Causa na NVIDIA ainda desconhecida: o autoteste agora MEDE as cores e a placa (docs/CORES_MENU.md).
+   Rode F3VB.exe --autoteste e mande o logs\autoteste_*.txt.
+5. "versao android de teste simples com controles na tela e OpenGL ES 3.2"                  [PARCIAL]
+   Projeto android/ (NativeActivity, GLES 3.2, direcional + botoes). O nucleo foi testado no Linux com GLES 3.2 (print em
+   docs/img/v22_mobile_gles32_linux.png). O APK nao foi compilado aqui (sem NDK na sandbox): compile no Android Studio.
+6. "atualizar a documentacao de tudo e que usou esse projeto"                                [FEITO]
+   CHANGELOG, README, JOGO.md, LICENCAS, OPEN_VANBUREN.md, RAGDOLL.md, ANDROID_E_LINUX.md, CORES_MENU.md, PLANO_V23.md, este arquivo.
+
+=== PLANO_V22.md ===
+- Sons (passos, ataques, dano/morte, inicio de combate)                                      [FEITO] (som 3D de verdade: v23)
+- Ataques de NPCs hostis                                                                       [FEITO] (v21; agora com som)
+- Bugs nos ossos dos NPCs mortos                                                              [PARCIAL] com Ragdoll=1 os ossos ficam no
+  chao (medido); com a animacao original a pose final continua a da demo
+- 9 funcoes de dialogo com erro                                                               [FEITO] rastreadas: o bytecode ORIGINAL desequilibra
+  a pilha (nao e a VM); o F3VBCheck marca como conhecidas; F3VBCheck --tudo = OK
+- Console da Mesa e vaca                                                                      [FALTA] (v23)
+- Inventario, pontos de acao                                                                  [FALTA] (v23)
+- Portas e viagem entre mapas                                                                 [FEITO] (autoteste: porta do Vault, Junktown->Vault)
+- Ragdoll do RPGGL                                                                            [FEITO] (docs/RAGDOLL.md)
+- Sistemas nao depurados (.VEG, PSF/GSF...)                                                   [FALTA]
+
+=== Testes na sandbox ===
+- F3VB.exe --autoteste (wine): TUDO OK (0 falhas), com Language=pt, Ragdoll=1 e o ajudante em ferramentas\ -> docs/AUTOTESTE_WINE_V22.txt
+- F3VBCheck --tudo: RESULTADO: OK
+- test_core, test_v12, test_f3map, test_script, test_ui, test_v20, test_v21: OK (Linux)
+- F3VBMobileLinux: GLES 3.2 Mesa, Junktown com 252 listas e 45 texturas, controles respondendo, GL sem erro
+- Pacote: verificacao CLEANROOM (sem dados do jogo)

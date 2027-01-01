@@ -35,7 +35,18 @@ struct Character {
     bool dec(int s);                              // -1 (devolve 1 ponto)
     bool toggle_tag(int skill);                   // false se ja ha 3 e tentou marcar outra
     bool toggle_trait(int trait);
-    bool ready() const { return points == 0 && static_cast<int>(tags.size()) == kTags; }
+    bool ready() const { return points == 0 && static_cast<int>(tags.size()) == tags_needed(); }
+    // v22.1: efeitos dos tracos, pelas descricoes do proprio English.stf (textos 176-191). Ids dos botoes: 11..18 = Bruiser, Chem
+    // Reliant, Clean Living, Fast Shot, Feral Kid, Finesse, Gifted, Good Natured; 21..28 = Increased Metabolism, Kamikaze, Night
+    // Person, One Hander, One In a Million, Red Scare, Skilled, Small Frame.
+    enum TraitId { T_BRUISER = 11, T_CHEM_RELIANT, T_CLEAN_LIVING, T_FAST_SHOT, T_FERAL_KID, T_FINESSE, T_GIFTED, T_GOOD_NATURED,
+                   T_INC_METABOLISM = 21, T_KAMIKAZE, T_NIGHT_PERSON, T_ONE_HANDER, T_ONE_IN_MILLION, T_RED_SCARE, T_SKILLED, T_SMALL_FRAME };
+    bool has(int trait) const { return traits.count(trait) != 0; }
+    int tags_needed() const { return has(T_SKILLED) ? kTags + 1 : kTags; }   // Skilled: +1 pericia marcada
+    float melee_damage_mult() const { return (has(T_BRUISER) ? 1.2f : 1.f) * (has(T_FINESSE) ? 0.8f : 1.f); }
+    float ranged_damage_mult() const { return has(T_FINESSE) ? 0.8f : 1.f; }
+    int crit_bonus() const { return has(T_FINESSE) ? 10 : 0; }
+    int hit_bonus() const { return has(T_RED_SCARE) ? -5 : 0; }
     static int descriptor_text_id(int value) { return 40 + (value < 1 ? 1 : (value > 10 ? 10 : value)); }
     int skill_base(int skill) const;              // coluna "Base": pontos + 20 se marcada
     int skill_bonus(int skill) const;             // vem dos atributos

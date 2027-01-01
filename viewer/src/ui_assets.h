@@ -36,7 +36,10 @@ public:
     // as fontes que o .int pede e o Windows nao tem instaladas (Fallouty, Gothic 821, Hellbound) caem na Arial, como no jogo original
     // (prints: textos em Arial, cortados no retangulo). faithful = false: usa as fontes da pasta Fonts da demo.
     std::size_t add_system_fonts(const std::string& fonts_dir);
-    void set_faithful_fonts(bool f) { faithful_fonts_ = f; atlases_.clear(); }
+    // v23: muda cada vez que os atlas sao jogados fora (fonte nova): quem guarda textura de atlas (GuiGL) refaz as dele. Sem isso a
+    // textura velha era usada com as coordenadas de um atlas novo no MESMO endereco = letras em pedacos (MAP BROWSER no Android).
+    unsigned atlas_generation() const { return atlas_gen_; }
+    void set_faithful_fonts(bool f) { faithful_fonts_ = f; atlases_.clear(); ++atlas_gen_; }
     bool faithful_fonts() const { return faithful_fonts_; }
 
     const Image* image(const std::string& name);         // nullptr = nao existe ou nao decodificou (fica registrado em problems())
@@ -46,6 +49,7 @@ public:
     const FontAtlas* atlas(const std::string& font, float em_px);
     std::string resolve_font(const std::string& font) const;   // nome da fonte TrueType realmente usada (para o log)
     const Stf& stf() const { return stf_; }
+    Stf& stf_mut() { return stf_; }                    // v22: para aplicar a traducao (lang/<idioma>.txt)
 
     GuiResources resources();
     std::size_t image_files() const { return files_.size(); }
@@ -63,6 +67,7 @@ private:
     std::map<std::string, std::unique_ptr<Skin>> skins_;
     std::vector<FontEntry> fonts_;
     std::map<std::string, std::unique_ptr<FontAtlas>> atlases_;   // "fonte|px"
+    unsigned atlas_gen_ = 0;
     Stf stf_;
     std::vector<std::string> problems_;
     const Vfs* vfs_ = nullptr;

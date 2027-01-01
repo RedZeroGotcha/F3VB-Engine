@@ -1,0 +1,84 @@
+F3VB Engine v24.1 - CONFERENCIA ITEM POR ITEM
+================================================
+Pedidos do autor de 29/12 21:14 e de 30/12 08:39 e 08:41 (o que e do v24.1).
+
+Legenda:
+  [FEITO]     feito e testado na sandbox (Linux, e Windows pelo Wine)
+  [SEM APARELHO] feito, mas so da para confirmar no PC ou celular do autor
+  [PARCIAL]   uma parte foi feita; o que falta esta escrito
+  [V24.2]     nao foi feito; e do v24.2
+
+------------------------------------------------------------------------------------------------
+A. TACTICS SEPARADO DO VAN BUREN
+------------------------------------------------------------------------------------------------
+1. "o botao de jogar o Tactics fica no menu do launcher antes do Van Buren, porque sao jogos separados"
+   [FEITO] Launcher: PLAY FALLOUT TACTICS | PLAY VAN BUREN | DEFAULTS | Show at startup | QUIT.
+   [FEITO] O botao saiu do menu da demo. O Tactics abre sem a demo escolhida; o Van Buren so carrega quando e o escolhido.
+   [FEITO] Sair do Tactics volta ao launcher, na mesma janela.
+
+------------------------------------------------------------------------------------------------
+B. TACTICS: ESTUDO NO WINE E O QUE FOI PORTADO
+------------------------------------------------------------------------------------------------
+2. "testes dele no Wine junto"
+   [FEITO] O BOS.exe original roda na sandbox. Medido: fichas, AP, custo dos ataques, chance por distancia, posturas, turnos, teclas,
+           luz, borda do mapa, retrato, mochila inicial, corpo por armadura. Numeros em docs/ANALISE_V24_1.md.
+   [FEITO] ERRO DO V24.0 ACHADO ASSIM: o mapa inteiro aparecia girado 180 graus. Agora fica igual ao original, lado a lado.
+   [FEITO] As missoes do v24.0 ficavam escuras de dia. No original a missao 1 e de dia, com a arte crua.
+   [FEITO] Raiders e outros corpos corriam sem sair do lugar (o quadro do pe no chao vale 0 no arquivo). Corrigido.
+   [FEITO] Pessoas, caixotes e veiculos apareciam altos demais (9, 12 e 63 pontos). Agora no ponto exato do original; os pes no anel.
+   [FEITO] Veiculos: o clique nao pegava o carro e ele travava em vaos de pedestre. Agora os 4 da campanha (missoes 4, 8, 9 e 10)
+           chegam a saida com uma ordem so. Testado.
+3. "IA"
+   [FEITO] Tabela de IA do jogo, rondas, alarme, cobertura, sentinela, lados por missao (matriz do proprio .mis).
+   [PARCIAL] Campo de visao e o peso de cada alvo sao HIPOTESE.
+4. "gameplay"
+   [FEITO] Esquadrao (6), caixa de selecao, 3 modos de combate (continuo, turno por pessoa, turno por esquadrao), pericias, niveis,
+           portas e trancas, armadilhas, curar outros, veiculos, falas, objetivos, Pip-Boy, ficha, mochila, formacao, musica e vozes.
+   [FEITO] Barra, radar, retratos e botoes com a arte do jogo.
+   [PARCIAL] Sem perks, sem troca com NPC, sem encontros no caminho.
+5. "campanha jogavel"
+   [FEITO] 5 herois, 3 vagas, mapa-mundi, relogio, viagem, missoes, bunkers, recrutas, intendente, salvar e ler entre missoes.
+   [FEITO] As 115 missoes (com as do patch) carregam e rodam os gatilhos: 0 falhas.
+   [PARCIAL] Um robo simples, por atalho, terminou 12 das 22 missoes e os 5 bunkers. As outras 10 (03, 07, 08, 09, 15, 19, 22, 24,
+           25, 26) pedem conversas, entregas ou alvos que o robo nao faz: NAO confirmei que terminam. Por isso o menu de pausa da
+           campanha tem SKIP MISSION, que conta como vitoria, para ninguem ficar preso.
+   [PARCIAL] Nao salva no meio da missao.
+
+------------------------------------------------------------------------------------------------
+C. "fazendo oque nao foi feito" NO V24
+------------------------------------------------------------------------------------------------
+6. Resolucao 3D no Direct3D 12
+   [FEITO] Conferido a 50, 60 e 100% no Wine: so o 3D diminui, a interface fica nitida.
+   [SEM APARELHO] Junto com MSAA: o D3D12 do Wine nao oferece MSAA.
+7. Animacao dos personagens na placa
+   [FEITO] Vulkan e D3D12. Em Junktown, de 1,55 ms para 0,16 ms de CPU por quadro. Mesma imagem.
+8. LOD
+   [FEITO] Personagens: 3 niveis pelo tamanho na tela, mesma imagem ampliada 5x. Triangulos dos personagens: 6,1 -> 4,1 mil por quadro.
+   [PARCIAL] So nos personagens. O cenario da demo ja e de poucos poligonos e nao tem versao reduzida.
+9. Cache de ASTC em disco
+   [FEITO] cache_textures/textures.f3tc: ASTC no Android, BC1/BC3 no PC. Aguenta arquivo cortado ou estragado.
+   [SEM APARELHO] O tempo ganho no celular.
+10. Pontos pretos nas quinas do terreno (Tactics)
+   [FEITO] Eram efeito do mapa girado.
+11. Remapear teclas
+   [ADIADO] O autor mandou nao fazer agora (30/12 08:41).
+
+------------------------------------------------------------------------------------------------
+D. PEDIDO DE 30/12 QUE E DO V24.2
+------------------------------------------------------------------------------------------------
+12. Menu original, videos de abertura e cenas, interface, fontes, audio, efeitos, tudo igual ao original           [V24.2]
+13. Robo proprio jogando o BOS.exe no Wine e o F3VB, sem agentes, para achar diferencas e bugs                     [V24.2]
+   O plano esta em docs/PLANO_V24_2.md.
+
+------------------------------------------------------------------------------------------------
+E. PEDIDO DE 30/12 09:36
+------------------------------------------------------------------------------------------------
+14. "copiasse o meu Tactics e Van Buren pro teu ambiente sandbox de vez"
+   [FEITO] Van Buren completo e Tactics em ingles completo (videos, musicas, missoes e fichas do patch), com os tamanhos conferidos.
+   Nao copiados: as versoes francesa e alema e as imagens do lancador antigo. Nenhum dado de jogo vai nos pacotes.
+
+------------------------------------------------------------------------------------------------
+F. NAO TESTADO
+------------------------------------------------------------------------------------------------
+- Android: so a sintaxe do codigo foi conferida; o APK e montado no PC do autor.
+- FPS em placa de verdade: a sandbox desenha pela CPU.

@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace f3v {
@@ -24,8 +25,13 @@ public:
     // Devolve o texto em cp1252 (acentos preservados para a fonte TrueType), sem trocar por '?'.
     std::string text_cp1252(std::uint32_t id_1based) const;
     bool has(std::uint32_t id) const { return id < entries_.size(); }
+    // v22: traducao por cima do .stf original (id 1-based -> texto cp1252), lida de lang/<idioma>.txt. O .stf nunca e alterado.
+    void set_override(std::uint32_t id_1based, const std::string& cp1252) { override_[id_1based] = cp1252; }
+    void clear_overrides() { override_.clear(); }
+    std::size_t overrides() const { return override_.size(); }
 
 private:
+    std::unordered_map<std::uint32_t, std::string> override_;
     std::string raw_entry(std::uint32_t index) const;     // texto cru (cp1252 / latin-1) da entrada
     struct Entry { std::uint32_t off, len; };
     std::vector<std::uint8_t> data_;

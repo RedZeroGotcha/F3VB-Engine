@@ -1,0 +1,82 @@
+F3VB Engine v24.0 - CONFERENCIA ITEM POR ITEM
+================================================
+Pedido do autor de 29/12 18:17, mais o que ficou combinado de 27/11 21:49 (6 prints e logs do v23.6) para a otimizacao.
+
+Legenda:
+  [FEITO]     feito e testado na sandbox (Linux, e Windows pelo Wine)
+  [SEM APARELHO] feito, mas so da para confirmar no PC ou celular do autor
+  [PARCIAL]   uma parte foi feita; o que falta esta escrito
+  [V25]       nao foi feito; fica para o v25
+
+------------------------------------------------------------------------------------------------
+A. PEDIDOS DE 29/12
+------------------------------------------------------------------------------------------------
+1. "Suporte inicial ao Tactics com tudo que o FreeFT fez mas codigo nosso e nao copiado pra nao virar GPL"
+   [FEITO] Codigo proprio em viewer/src/ft/. Nada do FreeFT foi copiado. Lendo direto da pasta do jogo:
+           - mapa isometrico com telhado que some e parede translucida; andar com caminho automatico, correr, 3 posturas, escadas;
+           - tiro simples e rajada, corpo a corpo, arremesso, foguete, plasma, laser, lanca-chamas; projeteis e explosoes; 8 mortes;
+           - inventario, armadura, municao, recarga, cura; portas, baus, saque de corpos, barris que explodem, torres; IA com patrulha.
+           - A mais que o FreeFT: as entidades das missoes (inimigos, itens, portas) lidas do proprio .mis.
+   [V25]   Ficou de fora: a partida em rede.
+
+2. "O jogo ja rodavel em codigo nosso", "cenas de teste de itens e IAs especiais"
+   [FEITO] 9 cenas: armas e itens sem inimigos, saqueadores, senhores das feras, super mutantes, ghouls, robos, reavers, bichos, todos.
+           Mais 22 missoes, 5 bunkers, tutoriais, especiais e encontros (mapa e inimigos; sem objetivos, falas e gatilhos).
+
+3. "Pode fazer no menu logo uma opcao de jogar e testar o Tactics como experimental"
+   [FEITO] TACTICS (EXPERIMENTAL) no menu principal. A pasta e achada sozinha (Epic, GOG, Steam) ou escolhida; tambem no Setup.
+
+4. "otimiza a F3VB nos culling, diferentes aparelhos, VK 1.0 e etc"
+   [FEITO] Culling do mapa, dos personagens e da sombra. Conferido por duas fotos: o cenario fica igual.
+   [FEITO] Vulkan 1.0: autoteste inteiro OK simulando um aparelho 1.0, no perfil fraco, com a camada de validacao: 0 erros.
+   [SEM APARELHO] O ganho de FPS no Adreno 825 e se o Galaxy A12 abre.
+   [V25]   LOD (niveis de detalhe), ossos na placa, cache ASTC em disco, ritmo fixo de quadros.
+
+5. "enquanto voce ve no PC como o Tactics funciona"
+   [PARCIAL] Usei os ARQUIVOS do jogo do PC (so leitura). O jogo original nao foi rodado; por isso custo de AP, chance de acerto,
+           campo de visao e quem e inimigo sao escolhas do F3VB, marcadas como HIPOTESE em docs/TACTICS.md.
+
+6. "Ve se o ambiente tudo esta correto, memoria e documentacao"
+   [FEITO] Ambiente refeito, memoria atualizada. Documentos novos: TACTICS.md, specs/fallout_tactics.md, ANALISE_V24.md, este arquivo.
+           Atualizados: PLANO_V24.md (v25 = RTX + resto do Tactics), CHANGELOG, README, LICENCAS_E_DIREITOS.
+
+------------------------------------------------------------------------------------------------
+B. COMBINADO DE 27/11 (Android, HUD, controles)
+------------------------------------------------------------------------------------------------
+7. Resolucao ajustavel
+   [FEITO] Setup > GRAPHICS > "3D resolution" (50 a 100%). So o 3D diminui; a interface fica nitida. So em Vulkan (no D3D12: v25).
+8. FPS melhor no Android
+   [SEM APARELHO] As causas achadas no codigo foram corrigidas (docs/ANALISE_V24.md, secao 2). Perfis: Weak, Phone, PC.
+9. HUD configuravel com driver, temperatura, CPU, RAM e memoria do app, nas 3 plataformas (sem driver no DX12)
+   [FEITO] Setup > GAME: simples ou completo, 4 cantos, vertical ou horizontal, tamanho. O que o sistema nao deixa ler nao aparece
+           (o Android 8+ nao da o uso de CPU do sistema, so o do jogo; a temperatura da GPU no Windows e so NVIDIA).
+   [SEM APARELHO] Temperatura da bateria e NVIDIA.
+10. Toque e controle iguais ao teclado do PC, com teclas de PC virtuais na tela
+   [FEITO] Alavanca e teclas (Esc, I, P, C, F, Home, F5, F9, Shift, Espaco) ou o teclado inteiro (botao KEYS). Tamanho, opacidade e lado.
+   [SEM APARELHO] Varios dedos ao mesmo tempo (no PC so da para testar com o mouse).
+   [V25]   Tela para trocar teclas e botoes; as teclas virtuais nao podem ser arrastadas de lugar.
+11. Galaxy A12 (PowerVR) fecha no primeiro quadro
+   [SEM APARELHO] Causas provaveis tratadas, mais marcos no log, pilha do travamento e modo seguro na abertura seguinte.
+12. Validacao do Vulkan
+   [FEITO] Opcao no Setup (usa a camada da Khronos se estiver instalada; ela nao vem no pacote).
+13. Android: barra de status por cima do titulo, texto "sessao X11", MSAA que a placa nao tem
+   [FEITO] no codigo. [SEM APARELHO]
+
+------------------------------------------------------------------------------------------------
+C. TESTES
+------------------------------------------------------------------------------------------------
+- Autoteste completo (161 itens OK, 0 falhas) em 4 combinacoes: Linux Vulkan (MSAA 4x, com validacao: 0 erros), Linux Vulkan 1.0
+  simulado no perfil fraco (com validacao: 0 erros), Windows/Wine Vulkan e Windows/Wine Direct3D 12.
+- Teste do Vault (portas, kits, gerador, computador, elevador): 0 falhas.
+- Tactics: test_ft 6.382 OK; test_ft_world 105 OK em 33 mapas; --tactics-teste em 8 cenas, 0 falhas, em Linux Vulkan, Wine Vulkan e
+  Wine D3D12. Memoria conferida com AddressSanitizer/UBSan em 3 mapas: 0 erros.
+- Testes de unidade do C++ e 136 testes em Python: OK. Projeto inteiro compilado para Windows (zig/MinGW): 0 erros.
+
+------------------------------------------------------------------------------------------------
+D. O QUE NAO FOI TESTADO
+------------------------------------------------------------------------------------------------
+- O ANDROID NAO FOI COMPILADO COM O NDK desta vez. O codigo passou so por uma conferencia de sintaxe com cabecalhos minimos. Rode
+  android\build_so.bat; se der erro, mande o log que eu corrijo.
+- Nada foi executado no PC do autor. RTX 3050, Adreno 825 e Galaxy A12: so com os testes do autor.
+- O build do MSVC (viewer\build.bat): aqui o Windows foi compilado com o zig/MinGW.
+- Som: sem placa de som na sandbox; o autoteste mede o som saindo do misturador, ninguem ouviu.

@@ -32,6 +32,9 @@ public:
 
     // pose: clip < 0 -> pose de bind. Preenche joint_world e joint_skin (= mundo * ibm).
     void evaluate(int clip, float t);
+    // v23: mistura de dois clipes (como o GrannyEaseControlIn/Out do F3.exe): pose = (1-w)*clipeA(tA) + w*clipeB(tB) por junta
+    // (posicao/escala linear, rotacao slerp). clipe < 0 = pose de bind. w = 0 -> so o A; w = 1 -> so o B.
+    void evaluate_blend(int clip_a, float ta, int clip_b, float tb, float w);
     // skinning de uma malha com a pose atual (sem esqueleto/pesos: devolve a posicao original).
     void skin(int mesh, std::vector<float>& pos, std::vector<float>& nrm) const;
     bool bounds(float mn[3], float mx[3]) const;       // caixa envolvente da pose de bind

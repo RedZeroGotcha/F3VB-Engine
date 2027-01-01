@@ -3,7 +3,9 @@
 // O som do video sai pelo DirectSound da propria binkw32.dll da demo (no processo do ajudante).
 #pragma once
 #include <atomic>
+#include <functional>
 #include <cstdint>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -18,6 +20,12 @@ public:
     // v21: hwnd = janela do jogo (o som do Bink usa o DirectSound preso a ela); log = arquivo de log do ajudante ("" = sem); waveout = forcar waveOut
     bool start(const std::string& helper, const std::string& demo, const std::string& movie, bool mute, std::string& err,
                void* hwnd = nullptr, const std::string& log = std::string(), bool waveout = false);
+    // v23: toca um .f3v (formato proprio, ver video_f3v.h) sem ajudante: Linux, Android e, se o ajudante faltar, Windows.
+    // clock = segundos de audio ja tocados (o mixer); < 0 = sem audio, usa o relogio do sistema.
+    bool start_native(const std::string& f3v, std::string& err, std::function<double()> clock);
+    // v24.2: toca um Bink 1 direto da memoria (os .bik do Fallout Tactics), decodificando na hora; mesmo relogio do start_native
+    bool start_bink(std::shared_ptr<const std::vector<std::uint8_t>> data, std::string& err, std::function<double()> clock);
+    bool native() const { return native_; }
     void stop();                                 // para (pular): encerra o ajudante
     bool running() const { return running_; }
     bool finished() const { return finished_; }  // acabou (ou o ajudante saiu)
@@ -31,11 +39,16 @@ public:
     std::string error() const { std::lock_guard<std::mutex> l(m_); return err_; }
 
     // desenho (OpenGL): sobe o quadro novo e desenha centrado, escalado para caber em w x h pixels
-    void draw(int win_w, int win_h);
+    // v24.2: ref_w/ref_h > 0 = o video e parte de uma tela desse tamanho (o Tactics mostra 720x486 no meio de 800x600)
+    void draw(int win_w, int win_h, int ref_w = 0, int ref_h = 0);
     void release_gl();
 
 private:
     void reader();
+    void stop_helper();
+    void native_loop(std::string path, std::function<double()> clock);
+    void bink_loop(std::shared_ptr<const std::vector<std::uint8_t>> data, std::function<double()> clock);
+    bool native_ = false;
     void* proc_ = nullptr; void* pipe_ = nullptr;
     std::thread th_;
     mutable std::mutex m_;

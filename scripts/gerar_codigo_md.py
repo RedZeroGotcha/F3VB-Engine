@@ -10,7 +10,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 EXT = {".py": "python", ".ps1": "powershell", ".md": "markdown", ".txt": "text", ".hpp": "cpp",
        ".cpp": "cpp", ".h": "cpp", ".pyw": "python", ".bat": "bat", ".toml": "toml", ".cfg": "ini"}
-NOMES = {"CMakeLists.txt": "cmake", ".gitignore": "text", "LICENSE": "text"}
+NOMES = {"CMakeLists.txt": "cmake", ".gitignore": "text", "LICENSE": "text", "COPYING.LGPLv2.1": "text"}
 IGNORAR = {"private", "__pycache__", "build", ".git"}
 SAIDAS = {"CODIGO_COMPLETO.md", "CODIGO_THIRD_PARTY.md"}
 

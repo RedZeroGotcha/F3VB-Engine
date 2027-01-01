@@ -1,5 +1,6 @@
 // v20: monta o mapa em memoria (veja map_build.h). Cada parse_* corresponde ao decodificador de mesmo nome do mapfile.py.
 #include "map_build.h"
+#include <map>
 
 #include <cstring>
 
@@ -48,6 +49,26 @@ std::string lower(std::string s) { for (char& c : s) if (c >= 'A' && c <= 'Z') c
 std::string upper(std::string s) { for (char& c : s) if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A'); return s; }
 
 // parse_eeov: instancia, 3 flags e as strings plausiveis (classificadas pela extensao)
+// v22.2: layout exato (open-vanburen readEeov, MIT): instancia, 3 bytes, 2 u32, nome de exibicao, script, n x (nome u16 + valor u32),
+// u8, f32, skin, u8 m x item, (versao >= 1) 2 bytes, (versao >= 2) u32 k x item. Devolve false se nao consumir tudo (cai no heuristico).
+bool parse_eeov_exact(const std::uint8_t* d, std::size_t n, std::uint32_t ver, MapEntity& e) {
+    P r{d, n};
+    MapEntity t = e;
+    t.instance = r.str(); r.pos += 3; r.u32(); r.u32();
+    t.name = r.str(); t.script = r.str();
+    const std::uint32_t nv = r.u32();
+    if (r.bad || nv > 256) return false;
+    for (std::uint32_t i = 0; i < nv && !r.bad; ++i) { std::string k = r.str(); const std::int32_t v = static_cast<std::int32_t>(r.u32()); t.vars.emplace_back(k, v); }
+    r.u8(); r.f32();
+    t.skin = r.str();
+    const std::uint8_t m = r.u8();
+    for (std::uint8_t i = 0; i < m && !r.bad; ++i) t.items.push_back(r.str());
+    if (ver >= 1) r.pos += 2;
+    if (ver >= 2) { const std::uint32_t k = r.u32(); if (k > 4096) return false; for (std::uint32_t i = 0; i < k && !r.bad; ++i) t.items.push_back(r.str()); }
+    if (r.bad || r.pos != n) return false;
+    e = std::move(t);
+    return true;
+}
 void parse_eeov(const std::uint8_t* d, std::size_t n, MapEntity& e) {
     P r{d, n};
     e.instance = r.str();
@@ -110,14 +131,14 @@ bool parse_map_file(const std::uint8_t* d, std::size_t size, MapData& out, std::
             r.pos += 8 + 1;                                   // 2 f32 extras + flag
             if (r.pos + 12 <= n && !std::memcmp(p + r.pos, "EEOV", 4)) {
                 const std::uint32_t es = rd32(p + r.pos + 8);
-                if (r.pos + es == n && es >= 12) parse_eeov(p + r.pos + 12, es - 12, e);
+                if (r.pos + es == n && es >= 12 && !parse_eeov_exact(p + r.pos + 12, es - 12, rd32(p + r.pos + 4), e)) parse_eeov(p + r.pos + 12, es - 12, e);
             }
             out.entities.push_back(std::move(e));
         } else if (t == "EMEF") {
             MapEffect e;
             e.name = r.str();
             e.pos = r.vec3();
-            r.f32(); r.pos += 8 + 1;
+            e.yaw = r.f32(); r.pos += 8 + 1;
             e.effect = r.str();
             if (!r.bad) out.effects.push_back(std::move(e));
         } else if (t == "EMEP") {
@@ -201,14 +222,17 @@ bool parse_map_file(const std::uint8_t* d, std::size_t size, MapData& out, std::
 }
 
 bool parse_rle(const std::uint8_t* d, std::size_t size, MapData& out, std::string& err) {
-    if (!d || size < 13) { err = ".rle menor que o cabecalho"; return false; }
+    // v22 (formato confirmado pelo open-vanburen, MIT: docs/MAP_FORMAT_FINDINGS.md ".col"): u32 largura, u32 altura e, para cada
+    // linha, pares (u32 repeticoes, u8 valor) ate somar a largura. O v15-v21 pulava os 5 primeiros bytes como "cabecalho" e perdia a
+    // linha 0 (a grade ficava meia unidade deslocada em Z). Linha 0 = borda de Z minimo; 2 celulas por unidade.
+    if (!d || size < 8) { err = ".rle menor que o cabecalho"; return false; }
     const std::uint32_t a = rd32(d), b = rd32(d + 4);
     if (a == 0 || b < 1 || a > 65536 || b > 65536) { err = ".rle com dimensoes absurdas"; return false; }
-    const std::size_t rows = b - 1, total = static_cast<std::size_t>(a) * rows;
+    const std::size_t rows = b, total = static_cast<std::size_t>(a) * rows;
     std::vector<std::uint8_t> cells;
     cells.reserve(total);
-    std::size_t pos = 13;
-    while (pos < size) {
+    std::size_t pos = 8;
+    while (pos < size && cells.size() < total) {
         if (pos + 5 > size) { err = "run incompleto no .rle"; return false; }
         const std::uint32_t cnt = rd32(d + pos);
         const std::uint8_t v = d[pos + 4];
@@ -265,7 +289,47 @@ bool build_map(const Vfs& vfs, const std::string& map_name, MapData& out, std::s
         }
     }
     map_split_texture_names(out);
+    map_split_roofs(out);
     return true;
+}
+
+void map_split_roofs(MapData& m) {
+    struct Bld { int id; float cut; std::vector<float> poly; };
+    std::vector<Bld> blds;
+    for (const MapTrigger& t : m.triggers) {
+        if (t.kind != 3 || t.pts.size() < 3 || t.entry < 0) continue;
+        Bld b; b.id = t.entry; b.cut = t.pts[0][1];
+        for (const Vec3f& v : t.pts) { b.poly.push_back(v[0]); b.poly.push_back(v[2]); }
+        blds.push_back(std::move(b));
+    }
+    if (blds.empty()) return;
+    auto inside = [](const std::vector<float>& p, float x, float z) {
+        bool in = false; const std::size_t n = p.size() / 2;
+        for (std::size_t i = 0, j = n - 1; i < n; j = i++) {
+            const float xi = p[2 * i], zi = p[2 * i + 1], xj = p[2 * j], zj = p[2 * j + 1];
+            if (((zi > z) != (zj > z)) && (x < (xj - xi) * (z - zi) / (zj - zi + 1e-9f) + xi)) in = !in;
+        }
+        return in;
+    };
+    std::vector<MapTriList> extra;
+    for (MapTriList& tl : m.tris) {
+        if (tl.building >= 0 || tl.block >= m.blocks.size()) continue;
+        const MapBlock& b = m.blocks[tl.block];
+        std::vector<std::uint32_t> keep;
+        std::map<int, std::vector<std::uint32_t>> roof;
+        for (std::size_t i = 0; i + 2 < tl.idx.size(); i += 3) {
+            float c[3] = {0, 0, 0};
+            for (int k = 0; k < 3; ++k) for (int a = 0; a < 3; ++a) c[a] += b.xyz[static_cast<std::size_t>(tl.idx[i + k]) * 3 + a] / 3.f;
+            int hit = -1;
+            for (const Bld& bd : blds) if (c[1] > bd.cut && inside(bd.poly, c[0], c[2])) { hit = bd.id; break; }
+            auto& dst = hit < 0 ? keep : roof[hit];
+            dst.insert(dst.end(), tl.idx.begin() + static_cast<std::ptrdiff_t>(i), tl.idx.begin() + static_cast<std::ptrdiff_t>(i) + 3);
+        }
+        if (roof.empty()) continue;
+        tl.idx = std::move(keep);
+        for (auto& [id, ix] : roof) { MapTriList r = tl; r.idx = std::move(ix); r.building = id; extra.push_back(std::move(r)); }
+    }
+    for (auto& r : extra) m.tris.push_back(std::move(r));
 }
 
 }  // namespace f3v

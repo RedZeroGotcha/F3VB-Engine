@@ -381,7 +381,7 @@ F3MFile build_model(const B3dModel& model, const std::string& name, const std::v
     return f;
 }
 
-double guess_mesh_scale(const B3dModel& model, const std::vector<RawJoint>& joints) {
+double guess_mesh_scale(const B3dModel& model, const std::vector<RawJoint>& joints, bool static_scenery) {
     if (joints.size() < 2) return kMeshScale;
     std::vector<M4> world(joints.size());
     double jmn[3] = {1e30, 1e30, 1e30}, jmx[3] = {-1e30, -1e30, -1e30};
@@ -399,7 +399,14 @@ double guess_mesh_scale(const B3dModel& model, const std::vector<RawJoint>& join
     if (!any) return kMeshScale;
     auto diag = [](const double* a, const double* b) { double s = 0; for (int k = 0; k < 3; ++k) s += (b[k] - a[k]) * (b[k] - a[k]); return std::sqrt(s); };
     const double jd = diag(jmn, jmx), md = diag(mmn, mmx);
-    if (jd < 1e-6 || md < 1e-6) return kMeshScale;
+    if (md < 1e-6) return kMeshScale;
+    // v23.5: esqueleto "parado" (todas as juntas na origem: as portas Door01/Door02 do Vault, 2 juntas identidade) nao da medida.
+    // Antes: escala 100/1024 sempre, e a folha da porta ficava 10x menor (0,6 x 0,8 unidades: a porta parecia sempre aberta no jogo,
+    // enquanto no original ela e um painel cinza de ~6 x 8). Pela malha: com 100/1024 ela ficaria menor que 2,5 unidades do mundo
+    // (x10,24) -> a malha ja esta na escala crua (1.0), como os props v3.
+    // v23.6: SO para cenario (portas DOR, props USE/CON). No v23.5 valia para tudo e a faca na mao do insurgente (esqueleto parado,
+    // malha pequena) ficou 10x maior (prints do autor de 27/11). Arma na mao e personagem: escala dos modelos convertidos, como antes.
+    if (jd < 1e-6) return static_scenery && md * kMeshScale < 0.25 ? 1.0 : static_cast<double>(kMeshScale);
     const double e_small = std::fabs(std::log(md * kMeshScale / jd)), e_one = std::fabs(std::log(md / jd));
     return e_one < e_small ? 1.0 : static_cast<double>(kMeshScale);
 }

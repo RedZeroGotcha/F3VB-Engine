@@ -1,3 +1,4 @@
+#include <cstdio>
 #include "amx_vm.hpp"
 
 #include <algorithm>
@@ -265,6 +266,8 @@ bool Machine::write_string(std::int32_t addr, std::string_view text, std::size_t
     return write_cell(addr + static_cast<std::int32_t>(n) * kCell, 0);
 }
 
+void Machine::heap_reset() { hea_ = prog_.heap_start(); }
+
 std::optional<std::int32_t> Machine::heap_alloc(std::int32_t cells) {
     if (cells <= 0) return std::nullopt;
     const std::int32_t bytes = cells * kCell;
@@ -283,7 +286,7 @@ Err Machine::call(int idx, std::span<const std::int32_t> args, std::int32_t* res
     if (idx < 0 || idx >= static_cast<int>(prog_.publics().size())) return Err::NotFound;
     // Estado limpo a cada chamada (os dados globais do script são preservados entre chamadas).
     stk_ = prog_.memory_size();
-    hea_ = prog_.heap_start();
+    if (!preserve_heap) hea_ = prog_.heap_start();
     frm_ = stk_;
     pending_error_ = Err::None;
     call_start_ = executed_;
@@ -355,6 +358,7 @@ Err Machine::run(std::int32_t cip, std::int32_t* result) {
         const std::int32_t op = code[static_cast<std::size_t>(cip)];
         if (op < 0 || op >= OP_COUNT) return stop(Err::InvInstr);
         ++op_counts_[static_cast<std::size_t>(op)];
+        if (trace_on_) { std::int32_t* T = trace_[trace_n_++ % 64]; T[0] = cip * kCell; T[1] = op; T[2] = pri; T[3] = alt; T[4] = stk; T[5] = frm; }
         const std::int32_t* P = &code[static_cast<std::size_t>(cip) + 1];   // parâmetros (com checagem no carregamento)
         std::int32_t next = cip + 1 + std::max(0, kTable[static_cast<std::size_t>(op)].params);
         if (kTable[static_cast<std::size_t>(op)].params == -1) {         // FILE / SYMBOL (scripts compilados com simbolos de depuracao): [size][size bytes de payload]
@@ -480,7 +484,7 @@ Err Machine::run(std::int32_t cip, std::int32_t* result) {
                 if (!jump_to(ra, next)) return bad(Err::InvInstr);
                 break;
             }
-            case CALL: if (!push(next * kCell)) return bad(Err::StackErr); if (!jump_to(p0, next)) return bad(Err::InvInstr); break;
+            case CALL: if (on_call) on_call(on_call_user, p0); if (!push(next * kCell)) return bad(Err::StackErr); if (!jump_to(p0, next)) return bad(Err::InvInstr); break;
             case CALL_PRI: if (!push(next * kCell)) return bad(Err::StackErr); if (!jump_to(pri, next)) return bad(Err::InvInstr); break;
             case JUMP: if (!jump_to(p0, next)) return bad(Err::InvInstr); break;
             case JREL: {                                    // relativo ao endereço do parâmetro (a confirmar em scripts reais)
@@ -639,4 +643,16 @@ Err Machine::run(std::int32_t cip, std::int32_t* result) {
     }
 }
 
+
+std::string Machine::trace_dump() const {
+    std::string o;
+    const std::size_t n = std::min<std::size_t>(trace_n_, 64);
+    for (std::size_t k = trace_n_ - n; k < trace_n_; ++k) {
+        const std::int32_t* T = trace_[k % 64];
+        char b[160];
+        std::snprintf(b, sizeof b, "  %06x %-12s pri=%d alt=%d stk=%d frm=%d\n", T[0], T[1] >= 0 && T[1] < OP_COUNT ? kTable[T[1]].name : "?", T[2], T[3], T[4], T[5]);
+        o += b;
+    }
+    return o;
+}
 }  // namespace f3vb::amx

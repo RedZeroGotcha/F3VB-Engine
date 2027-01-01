@@ -1,0 +1,98 @@
+F3VB Engine v23 - teste de desenvolvimento (/root/demo)
+
+        videos: convertendo para .f3v (primeira vez nesta pasta)
+[OK]    video IPlogo.mve: 60 quadros mostrados em 4 s (.f3v convertido do Bink pelo decodificador do F3VB)
+[OK]    menu: mapa Mainmenu montado
+[OK]    menu: 3 modelos 3D (jogador, Armstrong, vagao)
+[OK]    menu: personagens animando (pose mudou em 2,4 s)
+[OK]    menu: vagao chegando (clipe Walk do script 00_MainMenu_Train tocando)
+[OK]    menu: nuvens andando (1 parede de ceu)
+[OK]    som: musica do menu saindo do mixer (pico 2220 de 32767)
+[INFO]  cores do menu: tela (76,62,53) | placa do vagao (54,39,36) | ceu (66,58,52) | chao (105,81,60) | GL: Mesa / llvmpipe (LLVM 20.1.2, 256 bits)  (referencia no wine/llvmpipe 1600x840: ver docs/CORES_MENU.md)
+[OK]    criacao: boneco 3D montado (CRT HumMNor (8 parte(s), anim HumM_Def_Una_Idle_01))
+[OK]    criacao: boneco animando
+[OK]    criacao: Firearms 130 e AP 25 com tudo em 5 (como o print do original)
+[OK]    mapa 00_03_Tutorial_Junktown: 36 modelos 3D, 11 personagens/criaturas, fps 13
+[OK]    mapa 00_03_Tutorial_Junktown: 11 de 11 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 15 de 16 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 4540 de 32767
+[OK]    som do mundo: 17 emissor(es) para 16 instancia(s) de som do mapa, 6 tocando, 4 preset(s) .psf lido(s)
+[OK]    mapa 00_03_Tutorial_Junktown: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 00_03_Tutorial_Junktown: combate em tempo real com Corporal Armstrong (vida dele 74/80, jogador 100/100)
+[OK]    mapa 00_03_Tutorial_Junktown: porta DS_Mesa_VEntrance abriu (DS_Mesa_VEntrance_Open_In_01)
+[OK]    mapa 00_03_Tutorial_Junktown: Corporal Armstrong morto - animacao de morte: ossos de 0.1 a 1.3 unidades acima do chao (altura do modelo 6.0)
+[OK]    saque do corpo de Corporal Armstrong: 9 itens na janela Container (arma Weapons223_Minigun.WEA)
+[OK]    mapa 00_04_Tutorial_Vault: 22 modelos 3D, 5 personagens/criaturas, fps 17
+[OK]    mapa 00_04_Tutorial_Vault: 5 de 5 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 15 de 16 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 22333 de 32767
+[OK]    som do mundo: 12 emissor(es) para 6 instancia(s) de som do mapa, 4 tocando, 19 preset(s) .psf lido(s)
+[OK]    mapa 00_04_Tutorial_Vault: jogador andou 10 unidades com animacao de andar, sempre no chao
+[OK]    mapa 00_04_Tutorial_Vault: combate em tempo real com Frank (vida dele 11/15, jogador 100/100)
+[OK]    mapa 00_04_Tutorial_Vault: porta DS_Vault13_Doors{1}Door01 abriu (DS_Vault13_Doors{1}Door01_Open_In_01)
+[OK]    mapa 00_04_Tutorial_Vault: Frank morto - animacao de morte: ossos de 0.2 a 1.3 unidades acima do chao (altura do modelo 6.0)
+[OK]    saque do corpo de Frank: 1 itens na janela Container
+[OK]    mapa 02_05_Chiefs_Fallout_Shelter: 10 modelos 3D, 1 personagens/criaturas, fps 19
+[OK]    mapa 02_05_Chiefs_Fallout_Shelter: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 15 de 16 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 27363 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 25 preset(s) .psf lido(s)
+[OK]    mapa 02_05_Chiefs_Fallout_Shelter: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 04_0201_Furnace_Storage_Mining: 1 modelos 3D, 1 personagens/criaturas, fps 12
+[OK]    mapa 04_0201_Furnace_Storage_Mining: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 15 de 16 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 2447 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 25 preset(s) .psf lido(s)
+[OK]    mapa 04_0201_Furnace_Storage_Mining: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 04_0202_Spelunking: 38 modelos 3D, 38 personagens/criaturas, fps 11
+[OK]    mapa 04_0202_Spelunking: 38 de 38 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 15 de 16 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 2438 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 26 preset(s) .psf lido(s)
+[OK]    mapa 04_0202_Spelunking: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 98_CanyonWater01: 1 modelos 3D, 1 personagens/criaturas, fps 15
+[OK]    mapa 98_CanyonWater01: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 15 de 16 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 3202 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 26 preset(s) .psf lido(s)
+[OK]    mapa 98_CanyonWater01: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 98_Canyon_Random_01: 1 modelos 3D, 1 personagens/criaturas, fps 9
+[OK]    mapa 98_Canyon_Random_01: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 15 de 16 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 2240 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 26 preset(s) .psf lido(s)
+[OK]    mapa 98_Canyon_Random_01: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 98_Canyon_Random_02: 1 modelos 3D, 1 personagens/criaturas, fps 16
+[OK]    mapa 98_Canyon_Random_02: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 15 de 16 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 1628 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 26 preset(s) .psf lido(s)
+[OK]    mapa 98_Canyon_Random_02: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    dialogo: Corporal Armstrong abriu (ok)
+[OK]    console da Mesa: o script abriu a porta do Vault (A_PlayAnim + som DS_Mesa_VEntrance_Open)
+[OK]    console da Mesa: o script abriu a porta do Vault (A_PlayAnim + som DS_Mesa_VEntrance_Open)
+[OK]    viagem: Junktown -> Vault pelo gatilho do mapa (o jogador entrou no Vault pela entrada 1)
+[OK]    porta trancada: Door02Vault13 (0) -> "The door is locked."
+[OK]    container: janela da prateleira do Vault abriu (11 itens)
+[OK]    container: item arrastado para a mochila
+[OK]    inventario: prateleira do Vault saqueada com TAKE ALL (11 itens)
+[OK]    inventario: arma de municao com dano da municao e pente (Damage 12-24 Ball, Ammo 0/8)
+[OK]    inventario: peso total (Total Weight 0 / 150)
+[OK]    inventario: arma equipada na mao 1 (.223 Autoloader, alcance 10)
+[OK]    inventario: resistencias da armadura vestida (nenhuma armadura com GIAR)
+[OK]    modo de ataque: W segurado andou 7.00 unidades (W A S D na camera isometrica)
+[OK]    modo de ataque: soltou o W e o jogador parou
+[OK]    selecao: Frank com a tinta ciano e 2 discos (FX_Selection_Critter_Medium_01)
+[OK]    menu de contexto: Talk/Look/Skill/Cancel
+[OK]    menu de contexto: Look escreveu no registro: -Frank appears to be a very nervous vault dweller, indeed.
+[INFO]  efeitos: 0 de arma sempre ligados, 2 modelos de efeito montados, 0 luzes de efeito
+
+RESULTADO: TUDO OK (0 falha(s))

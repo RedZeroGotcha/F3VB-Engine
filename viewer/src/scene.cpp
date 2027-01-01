@@ -113,6 +113,39 @@ void Scene::evaluate(int clip, float t) {
     }
 }
 
+void Scene::evaluate_blend(int ca, float ta, int cb, float tb, float w) {
+    if (w <= 0.f) { evaluate(ca, ta); return; }
+    if (w >= 1.f) { evaluate(cb, tb); return; }
+    const bool ua = ca >= 0 && ca < static_cast<int>(clips.size()), ub = cb >= 0 && cb < static_cast<int>(clips.size());
+    if (ua) bind_clip(ca);
+    if (ub) bind_clip(cb);
+    joint_world.resize(joints.size());
+    joint_skin.resize(joints.size());
+    for (std::size_t j = 0; j < joints.size(); ++j) {
+        const Joint& jt = joints[j];
+        float tr[2][3], q[2][4], sc[2][3];
+        for (int k = 0; k < 2; ++k) {
+            std::memcpy(tr[k], jt.t, sizeof tr[k]); std::memcpy(q[k], jt.q, sizeof q[k]); std::memcpy(sc[k], jt.s, sizeof sc[k]);
+            const int c = k == 0 ? ca : cb;
+            if (!(k == 0 ? ua : ub)) continue;
+            const auto& b = clip_bind_[static_cast<std::size_t>(c)];
+            const Clip& cl = clips[static_cast<std::size_t>(c)];
+            const float t = k == 0 ? ta : tb;
+            if (b[j * 3 + 0] >= 0) sample(cl.channels[static_cast<std::size_t>(b[j * 3 + 0])], t, tr[k]);
+            if (b[j * 3 + 1] >= 0) sample(cl.channels[static_cast<std::size_t>(b[j * 3 + 1])], t, q[k]);
+            if (b[j * 3 + 2] >= 0) sample(cl.channels[static_cast<std::size_t>(b[j * 3 + 2])], t, sc[k]);
+        }
+        float t3[3], q4[4], s3[3];
+        for (int i = 0; i < 3; ++i) { t3[i] = tr[0][i] + w * (tr[1][i] - tr[0][i]); s3[i] = sc[0][i] + w * (sc[1][i] - sc[0][i]); }
+        slerp(q[0], q[1], w, q4);
+        const Mat4 local = compose_trs(t3, q4, s3);
+        joint_world[j] = (jt.parent >= 0 && jt.parent < static_cast<int>(j)) ? mul(joint_world[static_cast<std::size_t>(jt.parent)], local) : local;
+        Mat4 ibm;
+        std::memcpy(ibm.m, jt.ibm, sizeof ibm.m);
+        joint_skin[j] = mul(joint_world[j], ibm);
+    }
+}
+
 int Scene::find_joint(const std::string& name) const {
     auto it = joint_index_.find(name);
     if (it != joint_index_.end()) return it->second;

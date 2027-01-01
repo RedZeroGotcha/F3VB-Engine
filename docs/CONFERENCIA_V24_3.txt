@@ -1,0 +1,72 @@
+F3VB Engine v24.3 - CONFERENCIA ITEM POR ITEM
+================================================
+Pedidos do autor de 30/12 (21:56, 22:10) e 31/12 (12:21, 14:36).
+
+Legenda:
+  [FEITO]        feito e testado na sandbox (Linux, e Windows pelo Wine)
+  [PARCIAL]      uma parte foi feita; o que falta esta escrito
+  [SEM APARELHO] so da para confirmar no PC ou celular do autor
+  [ADIADO]       ficou para outra versao, como combinado
+
+------------------------------------------------------------------------------------------------
+A. "termine logo ... o resto do Tatics"
+------------------------------------------------------------------------------------------------
+1. Itens: consumiveis, livros, armadilhas, kits, veneno, radiacao, vicio ........ [FEITO]
+2. Escadas de mao, dutos, gatilhos que faltavam .................................. [FEITO]
+3. Veiculos: canhao, atirar de dentro, dano, som, poeira ......................... [FEITO]
+   A direcao nao foi medida contra a do original ................................. [PARCIAL]
+4. IA: cura, granada, troca de arma, conserto, saque ............................. [PARCIAL] pesos do original nao medidos
+5. Efeitos visuais: 25 de 26 ..................................................... [FEITO] o que sobra o jogo nao cita em lugar nenhum
+6. Musica e sons de ambiente de cada missao ...................................... [FEITO]
+7. Painel "Your Turn" original ................................................... [FEITO]
+8. Numeros marcados HIPOTESE ..................................................... [PARCIAL] continuam
+
+------------------------------------------------------------------------------------------------
+B. "e termine o resto do Van Buren tambem"
+------------------------------------------------------------------------------------------------
+1. Tracos ........................................ [FEITO] 14 de 16; os outros 2 sao de drogas, que a demo nao tem
+2. Critico, falha, evasao, cansaco, dificuldade .. [FEITO] as contas sao HIPOTESE onde a demo nao diz
+3. Combate por turnos opcional ................... [FEITO]
+4. Granadas e dinamite, uma a uma ................ [FEITO] 51 de 51 armas com modo de ataque
+5. Medic, Steal, descanso, notas do mapa ......... [FEITO]
+6. Ficha .CRT .................................... [FEITO] vai para a pasta "characters" ao lado do F3VB
+7. Chuva, neve, vento, rastro, colisao ........... [FEITO] a demo tem os arquivos mas nenhum mapa usa: opcao Weather
+8. Botoes da aba Game das opcoes ................. [FEITO]
+
+------------------------------------------------------------------------------------------------
+C. Rede: "so Van Buren com Van Buren, e Tatics com Tatics"
+------------------------------------------------------------------------------------------------
+1. IP nos dois jogos, so dentro da engine ........ [FEITO] testado com dois programas na mesma maquina
+2. Um jogo nao entra na partida do outro ......... [FEITO] test_net
+3. Dois computadores de verdade, internet ........ [SEM APARELHO]
+
+------------------------------------------------------------------------------------------------
+D. "campanha do Tatics totalmente zeravel sem usar bots, so medindo por analise"
+------------------------------------------------------------------------------------------------
+1. Analise dos gatilhos: 61 de 61 mapas terminam, 58 de 58 finais bons ........... [FEITO]
+2. Alcance a pe: 306 de 308 lugares; os 2 que faltam nao sao precisos ............. [FEITO]
+3. Objetivos: 34 de 35. O da missao 25 o jogo original nunca marca como cumprido .. [FEITO]
+4. Uma pessoa jogar do comeco ao fim (dificuldade) ................................ [SEM APARELHO]
+
+------------------------------------------------------------------------------------------------
+E. "Faca todos os arquivos de ambos serem lidos e usados"
+------------------------------------------------------------------------------------------------
+1. Van Buren: 7.044 recursos abrem; tokens.TOK entrou ............................ [FEITO]
+2. Tactics: .chr e os sons de ambiente entraram .................................. [FEITO]
+3. Arquivos que nem o jogo original usa (exemplos de editor, barrel fire.spr) .... [PARCIAL] abrem, mas nao ha onde usar
+4. .sav dos jogos originais ...................................................... [PARCIAL] nao le
+
+------------------------------------------------------------------------------------------------
+F. "tudo ou mais de 90% no minimo de todos os topicos"
+------------------------------------------------------------------------------------------------
+   Van Buren: 94% no geral, 15 de 20 areas em 90% ou mais.
+   Tactics:   92% no geral, 14 de 19 areas em 90% ou mais.
+   [PARCIAL] 10 areas ficaram entre 78% e 89%. Quais e por que: docs/PORCENTAGENS_V24_3.md
+
+------------------------------------------------------------------------------------------------
+G. Outros
+------------------------------------------------------------------------------------------------
+1. So a versao em ingles do Tactics .............. [FEITO] outras versoes no v25  [ADIADO]
+2. RTX pela NVRHI ................................ [ADIADO] v25
+3. Android ....................................... [SEM APARELHO] so a sintaxe do codigo foi checada, o APK nao foi gerado aqui
+4. Nao mexer no PC do autor ...................... [FEITO]

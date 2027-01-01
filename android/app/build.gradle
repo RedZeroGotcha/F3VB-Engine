@@ -1,0 +1,26 @@
+// So codigo nativo (NativeActivity): nenhuma biblioteca Java/Kotlin, nenhum SDL/GLEW. v23.6: so Vulkan (Android 7.0+, API 24).
+plugins { id 'com.android.application' }
+// v22.2: dois jeitos de por a engine (libf3vb.so) no APK:
+//   1) padrao: o Gradle chama o CMake do NDK (externalNativeBuild) e compila a .so;
+//   2) gradlew assembleDebug -PprebuiltSo : usa as .so ja compiladas por build_so.bat / build_so.sh em app/src/main/jniLibs/<abi>/libf3vb.so
+//      (NDK + CMake direto, sem o Gradle compilar nada). O NativeActivity abre a libf3vb.so (android.app.lib_name = f3vb).
+def prebuiltSo = project.hasProperty('prebuiltSo')
+// v22.4: o log do CMake/compilador do Gradle fica em app/.cxx/<tipo>/<hash>/<abi>/ (build_output.txt e .ninja_log); o build_so.bat grava em android/logs/
+android {
+    namespace 'com.f3vb.engine'
+    compileSdk 34
+    ndkVersion (project.findProperty('ndkVer') ?: '27.3.13750724')   // v22.4: o NDK do Android Studio do usuario (r27); outro: gradlew ... -PndkVer=26.3.11579264
+    defaultConfig {
+        applicationId 'com.f3vb.engine'
+        minSdk 24
+        targetSdk 34
+        versionCode 35
+        versionName '0.24.3'
+        ndk { abiFilters 'arm64-v8a', 'x86_64' }
+        if (!prebuiltSo) externalNativeBuild { cmake { cppFlags '-std=c++20'; arguments '-DANDROID_STL=c++_static' } }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.debug } }
+    if (!prebuiltSo) externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt'; version '3.22.1' } }
+    sourceSets { main { jniLibs.srcDirs = ['src/main/jniLibs'] } }
+    packagingOptions { jniLibs { useLegacyPackaging true } }
+}

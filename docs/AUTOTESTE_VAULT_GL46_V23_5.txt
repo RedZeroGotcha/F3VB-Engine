@@ -1,0 +1,26 @@
+F3VB Engine v23.5 - teste do Vault (portas e objetos usaveis, caminho do jogador)
+
+[OK]    Vault: mouse em cima de DS_PropsVaultBox_Blue.CON seleciona o objeto ('')
+[OK]    Vault: mouse em cima de DS_PropsVaultBox_Yellow.CON seleciona o objeto ('')
+[OK]    Vault: mouse em cima de DS_PropsTechComputer07c.USE seleciona o objeto ('Multi-Monitor Computer')
+[OK]    Vault: mouse em cima de DS_PropsTechGenerator.USE seleciona o objeto ('T6 Fusion Generator')
+[OK]    Vault: mouse em cima de DS_PropsVaultStorageShelf.CON seleciona o objeto ('Storage Shelf')
+[OK]    Vault: clique na porta 6 (DS_DoorsVault13Door01.DOR) pega a porta
+[OK]    Vault: clique na porta 7 (DS_DoorsVault13Door01.DOR) pega a porta
+[OK]    Vault: clique na porta 8 (DS_DoorsVault13Door01.DOR) pega a porta
+[OK]    Vault: clique na porta 9 (DS_DoorsVault13Door01.DOR) pega a porta
+[OK]    Vault: clique na porta 10 (DS_DoorsVault13Door01.DOR) pega a porta
+[OK]    Vault: clique na porta 11 (DS_DoorsVault13Door01.DOR) pega a porta
+[OK]    Vault: clique na porta 12 (DS_DoorsVault13Door01.DOR) pega a porta
+[OK]    Vault: clique na porta 13 (DS_DoorsVault13Door01.DOR) pega a porta
+[OK]    Vault: mouse em cima de DS_DoorsVaultOverseerOverseer_Door01.DOR seleciona o objeto ('')
+[OK]    Vault: clique na porta 19 (DS_DoorsVault13Door02.DOR) pega a porta
+[OK]    Vault: prateleira com os 3 itens do mapa (Power Helmet, Security Kit, Tool Kit), como no original
+[OK]    Vault: gerador sem o Tool Kit na mao -> "You must have a Tool Kit equipped." em vermelho (Player.amx)
+[OK]    Vault: gerador consertado com o Tool Kit na mao ("You successfully repair the malfunctioning generator.")
+[OK]    Vault: computador liga o suporte de vida depois do gerador
+[OK]    Vault: porta do gerador sem o Security Kit na mao -> "You must have a Security Kit equipped."
+[OK]    Vault: porta do gerador destrancada com o Security Kit e aberta
+[OK]    Vault: porta do elevador (sem script) abre no clique, como no original
+
+RESULTADO: TUDO OK (0 falha(s))

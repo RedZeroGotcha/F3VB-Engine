@@ -1,3 +1,5 @@
+> **Antigo (v18).** O documento atual é `docs/consulta_2026-12-30/05_COMO_FUNCIONA_A_ENGINE.md`.
+
 # Como tudo isso funciona (v18), em linguagem simples e com os detalhes técnicos
 
 ## A ideia em uma frase

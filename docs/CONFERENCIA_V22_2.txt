@@ -1,0 +1,54 @@
+CONFERENCIA v22.2 - cada pedido e cada imagem, item por item
+=============================================================
+[OK] feito e testado na sandbox  |  [PARCIAL] feito em parte (diz o que falta)  |  [NAO] nao feito (diz por que)
+
+BUGS DO v22.1 (mensagem com 13 imagens e os logs video32_log.txt / f3vb_log_11-07-26_19-30-29.txt)
+[OK] 1. Armstrong nao segue / nao defende: o script dele (CaptainArmstrong.amx) roda: FollowInFormation segue a 7 unidades,
+        OnAttacked de aliado -> combate -> atira. test_world: "Armstrong SEGUE o jogador" e "Armstrong defende" ok; no Wine fala a introducao.
+[OK] 2a. cliques no chao ignorados: quando o raio nao acha triangulo usa o plano do jogador; NPC pego pelo corpo inteiro.
+[OK] 2b. X onde clicou: X verde no destino (some em 1,2 s ou na chegada).
+[OK] 2c. preso em chao quebrado: A* devolve caminho parcial; desvio lateral e ate 3 replanejamentos quando trava.
+[PARCIAL] 2d. "o mouse nao move o player direito": tudo acima; precisa do seu teste na RTX para confirmar.
+[OK] 3. camera: direito segurado = arrasta (pan horizontal); meio = gira e volta a vista isometrica ao soltar.
+[OK] 4. saquear inimigo morto: clique no corpo -> pega o que ele carregava (itens do mapa + prototipo).
+[OK] 5. Map Browser: botoes MAP BROWSER e OBJECT BROWSER no menu principal (placa de latao do original), telas como as do open-vanburen
+        (lista a esquerda, mapa/objeto a direita, filtro, ANIMATIONS). Print conferido no Wine.
+[NAO] 6a. joelhos tortos das mulheres: HumFNor parado esta certo no navegador; nao achei o caso que dobra. Mande um print do jogo
+        (qual NPC / andando ou parado). Em docs/PLANO_V23.md.
+[OK] 6b. Save/Load com espacos, hora, lugar e dados como no Fallout: tela Options_Load do original, QUICKSAVE + SLOT 01..10, foto do
+        jogo, nome - lugar, data/hora, tempo de jogo e vida. Print conferido no Wine.
+[OK] 7. "Critters04_BF.CRT: prototipo nao encontrado": nomes de pasta nao entram mais na lista; o OBJECT BROWSER lista os 3.916 MODELOS
+        (como o open-vanburen) e tambem os prototipos validos (Tab).
+
+v22.2 - PEDIDOS
+[PARCIAL] 1. Android e Linux 100% iguais ao Windows: NAO estao iguais. O jogo inteiro e Win32; Android/AppImage rodam o nucleo + mapas
+        em GLES 3.2. Feito no v22.2: a .so da engine pelo NDK em jniLibs (build_so.bat/.sh + -PprebuiltSo). Nao testado aqui: o NDK nao
+        pode ser baixado na sandbox (servidor do Google recusa). O caminho para igualar esta em docs/PLANO_V23.md (item 1).
+[PARCIAL] 2. corrigir todos os bugs: todos menos os joelhos (acima).
+[OK] 3. Asset Browser de mapas e objetos igual ao open-vanburen, com botoes no menu.
+[PARCIAL] 4a. Pip-Boy: pagina TASKS com o diario dos scripts e o relogio. Mapa/alarme/downloads ainda nao.
+[PARCIAL] 4b. resto do inventario: corpos e containers com os itens certos (EEOV); faltam peso/resistencias e arrastar.
+[OK] 4c. assets nao decodificados vs open-vanburen: EEOV inteiro (variaveis e itens), GCRE (time/raca/genero), debug dos .amx (nomes e
+        linhas). Lista do que falta (telhados EMTR tipo 6, .vfx) em docs/COMPARACAO_OPEN_VANBUREN.md.
+[OK] 5. estudar os scripts: docs/MUNDO_DOS_SCRIPTS.md (Armstrong seguindo, portas abrindo, hostil perseguindo, lido no codigo deles).
+[OK] 5b. textos em portugues no modo ingles ("Jogo salvo.", "Jogo salvo apagado." ...): auditoria de todos os say/tr/message.
+[OK] 5c. .ini em ingles por padrao (com comentario em cada opcao).
+[  ] 5d. ragdoll, Android, Linux: o autor ainda vai testar.
+
+MENSAGEM DE 09/11 (log f3vb_log_11-07-26_20-20-37.txt + "texturas escuras")
+[OK] analisar como scripts, assets e arquivos interagem: docs/MUNDO_DOS_SCRIPTS.md.
+[OK] navegadores completos; comparacao com o open-vanburen: docs/COMPARACAO_OPEN_VANBUREN.md.
+[OK] log analisado: so o navegador antigo (o "Critters04_BF" corrigido). As cores do menu da RTX ja batiam com a referencia.
+[NAO] "texturas escuras": o log mandado nao tem medicao de textura nem print. Mande um print do jogo na RTX e o log de uma partida.
+[PARCIAL] .so da engine no Android via jniLibs e NDK: feito (ver acima), nao compilado aqui.
+
+MENSAGEM DE 10/11 (print do README do open-vanburen)
+[OK] Asset Browser igual (com as animacoes de cada modelo).
+[OK] comparar Play/Gamelogic com o open-vanburen e trazer o que faltava: mundo dos scripts, perícias, EEOV, GCRE (adaptados, MIT).
+[NAO] enviar para o GitHub: esta sessao nao tem conta do GitHub ligada nem o endereco do repositorio. Diga o dono/nome do repositorio
+      (e ligue o GitHub nas configuracoes do claude.ai) que eu envio. O pacote tem o historico git local.
+[PARCIAL] ports Linux e Android completos: ver item 1.
+
+TESTES DESTA VERSAO (sandbox)
+test_core, test_v12, test_f3map, test_script, test_ui, test_v20, test_v21, test_world (novo), F3VBCheck --tudo: todos OK.
+Autoteste no Wine: ver docs/AUTOTESTE_WINE_V22_2.txt.

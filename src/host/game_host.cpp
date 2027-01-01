@@ -81,8 +81,20 @@ void GameHost::install() {
         return from_float(v - std::floor(v));
     });
 
+    // v22.2: com o mundo ligado (world), ele responde primeiro tambem por Myself/RandomNumber/GetGlobal/SetGlobal (pelo NOME, compartilhadas
+    // entre todos os scripts) e FloatingSpeechText/PCSpeaker; sem mundo valem as versoes simples abaixo (testes, levantamento).
+    auto via_world = [this](const char* name, Machine& m, const std::int32_t* p, std::int32_t& ret) {
+        if (!world) return false;
+        std::vector<std::int32_t> a;
+        const int n = p ? std::max(0, p[0] / 4) : 0;
+        for (int i = 1; i <= n && i <= 16; ++i) a.push_back(p[i]);
+        if (!world(name, a, m, ret)) return false;
+        log(name, p, true, true);
+        return true;
+    };
     // ---- implementadas: utilitarios e estado ----
-    vm_.register_native("RandomNumber", [this](Machine&, const std::int32_t* p) {
+    vm_.register_native("RandomNumber", [this, via_world](Machine& m_, const std::int32_t* p) {
+        if (std::int32_t r = 0; via_world("RandomNumber", m_, p, r)) return r;
         std::int32_t lo = arg(p, 1), hi = arg(p, 2);
         if (hi < lo) std::swap(lo, hi);
         std::uniform_int_distribution<std::int32_t> d(lo, hi);
@@ -90,13 +102,18 @@ void GameHost::install() {
         log("RandomNumber", p, true);
         return v;
     });
-    vm_.register_native("Myself", [this](Machine&, const std::int32_t* p) { log("Myself", p, true); return self_id; });
-    vm_.register_native("GetGlobal", [this](Machine&, const std::int32_t* p) {
+    vm_.register_native("Myself", [this, via_world](Machine& m_, const std::int32_t* p) {
+        if (std::int32_t r = 0; via_world("Myself", m_, p, r)) return r;
+        log("Myself", p, true);
+        return self_id; });
+    vm_.register_native("GetGlobal", [this, via_world](Machine& m_, const std::int32_t* p) {
+        if (std::int32_t r = 0; via_world("GetGlobal", m_, p, r)) return r;
         log("GetGlobal", p, true);
         const auto it = globals.find(arg(p, 1));
         return it == globals.end() ? 0 : it->second;
     });
-    vm_.register_native("SetGlobal", [this](Machine&, const std::int32_t* p) {
+    vm_.register_native("SetGlobal", [this, via_world](Machine& m_, const std::int32_t* p) {
+        if (std::int32_t r = 0; via_world("SetGlobal", m_, p, r)) return r;
         log("SetGlobal", p, true);
         globals[arg(p, 1)] = arg(p, 2);
         return 0;
@@ -124,13 +141,15 @@ void GameHost::install() {
         speeches_.push_back(Speech{"RegisterNodeText", self_id, arg(p, 1), 255, 255, 255});
         return 0;
     });
-    vm_.register_native("FloatingSpeechText", [this](Machine&, const std::int32_t* p) {
+    vm_.register_native("FloatingSpeechText", [this, via_world](Machine& m_, const std::int32_t* p) {
+        if (std::int32_t r = 0; via_world("FloatingSpeechText", m_, p, r)) return r;
         log("FloatingSpeechText", p, true);
         speeches_.push_back(Speech{"FloatingSpeechText", arg(p, 1), arg(p, 2), arg(p, 4), arg(p, 5), arg(p, 6)});   // (entidade, id do texto, 0, R, G, B)
         return 0;
     });
     // PCSpeaker: fala do jogador. PROVISORIO: assume (id do texto) como 1o argumento; continua contada como "nao implementada" no relatorio.
-    vm_.register_native("PCSpeaker", [this](Machine&, const std::int32_t* p) {
+    vm_.register_native("PCSpeaker", [this, via_world](Machine& m_, const std::int32_t* p) {
+        if (std::int32_t r = 0; via_world("PCSpeaker", m_, p, r)) return r;
         log("PCSpeaker", p, false);
         speeches_.push_back(Speech{"PCSpeaker", 0, arg(p, 1), 255, 255, 255});
         return 0;
@@ -144,7 +163,14 @@ void GameHost::install() {
             for (const auto& u : vm_.unresolved_natives()) if (u == name) registered = false;
             if (registered) continue;
         }
-        vm_.register_native(name, [this, name](Machine&, const std::int32_t* p) {
+        vm_.register_native(name, [this, name](Machine& m, const std::int32_t* p) {
+            if (world) {                                 // v22.1: o jogo trata (portas, entidades, animacao, textos...)
+                std::vector<std::int32_t> a;
+                const int n = p ? std::max(0, p[0] / 4) : 0;
+                for (int i = 1; i <= n && i <= 16; ++i) a.push_back(p[i]);
+                std::int32_t ret = 0;
+                if (world(name, a, m, ret)) { log(name, p, true, true); return ret; }
+            }
             log(name, p, false, true);                  // v17: decodifica argumentos que parecem texto (ajuda a entender natives de UI/menus)
             return 0;
         });

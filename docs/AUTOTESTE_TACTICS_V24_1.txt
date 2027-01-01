@@ -1,0 +1,100 @@
+F3VB Engine v24.1 | sandbox | dados: copia do autor (nenhum dado vai no pacote)
+
+== Tactics, Linux Vulkan (--tactics-teste)
+[10:07:19.749] tactics-teste: janela de saque aberta
+[10:07:20.053] tactics-teste: [ok] missions/skirmish/junkyard.mis | 149 quadros, media 8.6 fps, pior 250 ms | andou 92, mortes 0 | 1408 ladrilhos, 14 sprites, 1 desenhos, ordem 0.23 ms, textura 40 MB, carregou em 0.41 s
+[10:07:38.288] tactics-teste: [ok] missions/skirmish/junkyard.mis | 143 quadros, media 8.3 fps, pior 250 ms | andou 81, mortes 0 | 1328 ladrilhos, 5 sprites, 1 desenhos, ordem 0.21 ms, textura 40 MB, carregou em 0.48 s
+[10:07:56.545] tactics-teste: [ok] missions/assault/lost vault.mis | 197 quadros, media 11.3 fps, pior 250 ms | andou 31, mortes 0 | 768 ladrilhos, 10 sprites, 1 desenhos, ordem 0.16 ms, textura 24 MB, carregou em 0.44 s
+[10:08:14.696] tactics-teste: [ok] missions/skirmish/high noon.mis | 143 quadros, media 8.2 fps, pior 242 ms | andou 146, mortes 1 | 1471 ladrilhos, 5 sprites, 1 desenhos, ordem 0.28 ms, textura 40 MB, carregou em 0.47 s
+[10:08:33.743] tactics-teste: [ok] campaigns/missions/core/mission01.mis | 132 quadros, media 7.6 fps, pior 250 ms | andou 114, mortes 1 | 1312 ladrilhos, 3 sprites, 1 desenhos, ordem 0.26 ms, textura 44 MB, carregou em 1.15 s
+[10:08:52.192] tactics-teste: janela de saque aberta
+[10:08:52.435] tactics-teste: [ok] campaigns/missions/core/mission02.mis | 147 quadros, media 8.5 fps, pior 222 ms | andou 83, mortes 1 | 1148 ladrilhos, 3 sprites, 1 desenhos, ordem 0.12 ms, textura 40 MB, carregou em 0.82 s
+[10:09:11.035] tactics-teste: [ok] campaigns/missions/core/bunker01.mis | 167 quadros, media 9.6 fps, pior 203 ms | andou 30, mortes 0 | 1066 ladrilhos, 9 sprites, 1 desenhos, ordem 0.23 ms, textura 24 MB, carregou em 0.73 s
+[10:09:30.775] tactics-teste: [ok] campaigns/missions/core/mission04.mis | 116 quadros, media 6.6 fps, pior 250 ms | andou 213, mortes 0 | 1491 ladrilhos, 1 sprites, 3 desenhos, ordem 0.24 ms, textura 76 MB, carregou em 1.49 s
+[10:09:31.235] tactics-teste: campanha: nova: [ok] 
+[10:09:37.485] tactics-teste: campanha: missao 1: [ok] 
+[10:09:38.499] tactics-teste: campanha: turnos: [ok] 
+[10:09:47.516] tactics-teste: campanha: volta da vez: [ok] 
+[10:09:48.220] tactics-teste: campanha: mapa-mundi: [ok] 
+[10:09:49.107] tactics-teste: campanha: salvar e ler: [ok] 
+[10:09:50.136] tactics-teste: campanha: viajar: [ok] 
+[10:09:56.630] tactics-teste: campanha: base: [ok] 
+[10:09:57.740] tactics-teste: campanha: limpar: [ok] 
+[10:09:57.807] tactics-teste: 9 cena(s), 0 falha(s), 2 saque(s)
+
+== Tactics, Wine Vulkan (--tactics-teste)
+[13:10:16.945] tactics-teste: janela de saque aberta
+[13:10:17.279] tactics-teste: [ok] missions/skirmish/junkyard.mis | 389 quadros, media 22.4 fps, pior 141 ms | andou 93, mortes 0 | 896 ladrilhos, 4 sprites, 1 desenhos, ordem 0.18 ms, textura 40 MB, carregou em 0.72 s
+[13:10:35.624] tactics-teste: [ok] missions/skirmish/junkyard.mis | 393 quadros, media 22.7 fps, pior 250 ms | andou 81, mortes 0 | 798 ladrilhos, 4 sprites, 1 desenhos, ordem 0.19 ms, textura 40 MB, carregou em 0.73 s
+[13:10:53.718] tactics-teste: [ok] missions/assault/lost vault.mis | 484 quadros, media 27.9 fps, pior 82 ms | andou 31, mortes 0 | 587 ladrilhos, 8 sprites, 1 desenhos, ordem 0.16 ms, textura 24 MB, carregou em 0.57 s
+[13:11:11.796] tactics-teste: janela de saque aberta
+[13:11:12.109] tactics-teste: [ok] missions/skirmish/high noon.mis | 399 quadros, media 23.0 fps, pior 250 ms | andou 187, mortes 1 | 756 ladrilhos, 5 sprites, 1 desenhos, ordem 0.17 ms, textura 40 MB, carregou em 0.75 s
+[13:11:31.635] tactics-teste: [ok] campaigns/missions/core/mission01.mis | 395 quadros, media 22.8 fps, pior 125 ms | andou 100, mortes 1 | 918 ladrilhos, 3 sprites, 1 desenhos, ordem 0.19 ms, textura 44 MB, carregou em 2.03 s
+[13:11:49.990] tactics-teste: [ok] campaigns/missions/core/mission02.mis | 438 quadros, media 25.3 fps, pior 111 ms | andou 54, mortes 1 | 763 ladrilhos, 4 sprites, 1 desenhos, ordem 0.15 ms, textura 40 MB, carregou em 0.89 s
+[13:12:08.278] tactics-teste: [ok] campaigns/missions/core/bunker01.mis | 492 quadros, media 28.4 fps, pior 61 ms | andou 30, mortes 0 | 742 ladrilhos, 8 sprites, 1 desenhos, ordem 0.14 ms, textura 24 MB, carregou em 0.85 s
+[13:12:27.242] tactics-teste: [ok] campaigns/missions/core/mission04.mis | 299 quadros, media 17.2 fps, pior 191 ms | andou 297, mortes 0 | 903 ladrilhos, 1 sprites, 3 desenhos, ordem 0.15 ms, textura 76 MB, carregou em 1.33 s
+[13:12:27.649] tactics-teste: campanha: nova: [ok] 
+[13:12:34.019] tactics-teste: campanha: missao 1: [ok] 
+[13:12:35.031] tactics-teste: campanha: turnos: [ok] 
+[13:12:44.048] tactics-teste: campanha: volta da vez: [ok] 
+[13:12:44.766] tactics-teste: campanha: mapa-mundi: [ok] 
+[13:12:45.596] tactics-teste: campanha: salvar e ler: [ok] 
+[13:12:46.615] tactics-teste: campanha: viajar: [ok] 
+[13:12:53.494] tactics-teste: campanha: base: [ok] 
+[13:12:54.522] tactics-teste: campanha: limpar: [ok] 
+[13:12:54.547] tactics-teste: 9 cena(s), 0 falha(s), 2 saque(s)
+
+== Tactics, Wine Direct3D 12 (--tactics-teste)
+[13:24:20.322] tactics-teste: janela de saque aberta
+[13:24:20.642] tactics-teste: [ok] missions/skirmish/junkyard.mis | 347 quadros, media 19.9 fps, pior 250 ms | andou 92, mortes 0 | 881 ladrilhos, 4 sprites, 1 desenhos, ordem 0.15 ms, textura 40 MB, carregou em 0.50 s
+[13:24:38.758] tactics-teste: [ok] missions/skirmish/junkyard.mis | 322 quadros, media 18.5 fps, pior 250 ms | andou 81, mortes 1 | 796 ladrilhos, 5 sprites, 1 desenhos, ordem 0.08 ms, textura 40 MB, carregou em 0.59 s
+[13:24:56.664] tactics-teste: [ok] missions/assault/lost vault.mis | 413 quadros, media 23.9 fps, pior 237 ms | andou 31, mortes 0 | 575 ladrilhos, 9 sprites, 1 desenhos, ordem 0.08 ms, textura 24 MB, carregou em 0.51 s
+[13:25:14.822] tactics-teste: [ok] missions/skirmish/high noon.mis | 358 quadros, media 20.7 fps, pior 250 ms | andou 149, mortes 0 | 786 ladrilhos, 4 sprites, 1 desenhos, ordem 0.12 ms, textura 40 MB, carregou em 0.72 s
+[13:25:34.027] tactics-teste: [ok] campaigns/missions/core/mission01.mis | 327 quadros, media 18.9 fps, pior 250 ms | andou 101, mortes 0 | 924 ladrilhos, 3 sprites, 1 desenhos, ordem 0.13 ms, textura 44 MB, carregou em 1.51 s
+[13:25:52.557] tactics-teste: [ok] campaigns/missions/core/mission02.mis | 348 quadros, media 20.1 fps, pior 250 ms | andou 49, mortes 1 | 758 ladrilhos, 2 sprites, 1 desenhos, ordem 0.09 ms, textura 40 MB, carregou em 1.01 s
+[13:26:10.978] tactics-teste: [ok] campaigns/missions/core/bunker01.mis | 362 quadros, media 20.8 fps, pior 250 ms | andou 30, mortes 0 | 741 ladrilhos, 8 sprites, 1 desenhos, ordem 0.14 ms, textura 24 MB, carregou em 0.91 s
+[13:26:30.884] tactics-teste: [ok] campaigns/missions/core/mission04.mis | 261 quadros, media 15.1 fps, pior 250 ms | andou 171, mortes 0 | 1141 ladrilhos, 2 sprites, 4 desenhos, ordem 0.29 ms, textura 76 MB, carregou em 1.96 s
+[13:26:31.320] tactics-teste: campanha: nova: [ok] 
+[13:26:37.779] tactics-teste: campanha: missao 1: [ok] 
+[13:26:38.859] tactics-teste: campanha: turnos: [ok] 
+[13:26:47.977] tactics-teste: campanha: volta da vez: [ok] 
+[13:26:48.649] tactics-teste: campanha: mapa-mundi: [ok] 
+[13:26:49.537] tactics-teste: campanha: salvar e ler: [ok] 
+[13:26:50.539] tactics-teste: campanha: viajar: [ok] 
+[13:26:57.087] tactics-teste: campanha: base: [ok] 
+[13:26:58.133] tactics-teste: campanha: limpar: [ok] 
+[13:26:58.139] tactics-teste: 9 cena(s), 0 falha(s), 1 saque(s)
+
+== test_ft_story
+bunker01.mis           esquadrao 1 hostis   0 | gatilhos   3 de  27 | janelas  1 filmes 0 | objetivos 0/0 | saidas abertas | fim: World Map
+bunker02.mis           esquadrao 1 hostis   0 | gatilhos   3 de  37 | janelas  1 filmes 0 | objetivos 0/0 | saidas abertas | fim: World Map
+bunker03.mis           esquadrao 1 hostis   0 | gatilhos   3 de  38 | janelas  1 filmes 0 | objetivos 0/0 | saidas abertas | fim: World Map
+bunker04.mis           esquadrao 1 hostis   0 | gatilhos   3 de  30 | janelas  1 filmes 0 | objetivos 0/0 | saidas abertas | fim: World Map
+bunker05.mis           esquadrao 1 hostis   0 | gatilhos   3 de  21 | janelas  1 filmes 0 | objetivos 0/0 | saidas abertas | fim: World Map
+mission01.mis          esquadrao 3 hostis  35 | gatilhos  17 de  47 | janelas  6 filmes 1 | objetivos 1/1 | saidas abertas | fim: World Map
+mission02.mis          esquadrao 1 hostis  46 | gatilhos  18 de  38 | janelas  5 filmes 0 | objetivos 2/2 | saidas abertas | fim: World Map
+mission03.mis          esquadrao 1 hostis  61 | gatilhos  16 de  39 | janelas  2 filmes 0 | objetivos 1/2 | saidas fechadas | fim: -
+mission04.mis          esquadrao 1 hostis  70 | gatilhos  13 de  28 | janelas  3 filmes 0 | objetivos 2/3 | saidas abertas | fim: World Map
+mission05.mis          esquadrao 1 hostis 125 | gatilhos  28 de  39 | janelas 11 filmes 0 | objetivos 1/1 | saidas abertas | fim: World Map
+mission06.mis          esquadrao 1 hostis  71 | gatilhos 132 de 100 | janelas 14 filmes 0 | objetivos 1/2 | saidas abertas | fim: World Map
+mission07.mis          esquadrao 1 hostis 121 | gatilhos  21 de  52 | janelas  2 filmes 0 | objetivos 1/2 | saidas fechadas | fim: -
+mission08.mis          esquadrao 1 hostis  64 | gatilhos  10 de  33 | janelas  4 filmes 0 | objetivos 1/1 | saidas fechadas | fim: -
+mission09.mis          esquadrao 1 hostis  57 | gatilhos  15 de  24 | janelas  8 filmes 0 | objetivos 0/2 | saidas fechadas | fim: Fail Screen
+mission10.mis          esquadrao 1 hostis  53 | gatilhos  26 de  39 | janelas  8 filmes 0 | objetivos 4/4 | saidas abertas | fim: World Map
+mission11.mis          esquadrao 1 hostis  60 | gatilhos  19 de  61 | janelas  7 filmes 0 | objetivos 1/2 | saidas abertas | fim: World Map
+mission12.mis          esquadrao 1 hostis  49 | gatilhos 289 de  48 | janelas  6 filmes 0 | objetivos 1/1 | saidas abertas | fim: World Map
+mission15.mis          esquadrao 1 hostis  55 | gatilhos  20 de  51 | janelas 14 filmes 0 | objetivos 1/2 | saidas fechadas | fim: -
+mission16.mis          esquadrao 1 hostis  33 | gatilhos  91 de  23 | janelas 11 filmes 0 | objetivos 1/1 | saidas abertas | fim: World Map
+mission17.mis          esquadrao 1 hostis  40 | gatilhos  70 de  42 | janelas 10 filmes 0 | objetivos 1/1 | saidas abertas | fim: World Map
+mission19.mis          esquadrao 1 hostis   0 | gatilhos 177 de  50 | janelas 14 filmes 0 | objetivos 2/2 | saidas abertas | fim: Fail Screen
+mission21.mis          esquadrao 1 hostis  42 | gatilhos  99 de  24 | janelas  5 filmes 0 | objetivos 2/2 | saidas abertas | fim: World Map
+mission22.mis          esquadrao 1 hostis  21 | gatilhos  86 de  68 | janelas  7 filmes 0 | objetivos 2/2 | saidas abertas | fim: -
+mission23.mis          esquadrao 1 hostis 107 | gatilhos  20 de  53 | janelas  7 filmes 0 | objetivos 0/1 | saidas abertas | fim: World Map
+mission24.mis          esquadrao 1 hostis  64 | gatilhos 281 de  38 | janelas  4 filmes 1 | objetivos 1/2 | saidas fechadas | fim: -
+mission25.mis          esquadrao 1 hostis  99 | gatilhos 106 de  43 | janelas  9 filmes 0 | objetivos 0/1 | saidas fechadas | fim: -
+mission26.mis          esquadrao 1 hostis  14 | gatilhos   5 de  41 | janelas  1 filmes 0 | objetivos 0/0 | saidas fechadas | fim: -
+mission04: Hummer chegou a 5 da saida em 103 s
+mission08: Buggy chegou a 3 da saida em 13 s
+mission09: APC chegou a 5 da saida em 26 s
+mission10: Scouter chegou a 4 da saida em 37 s
+missoes do jogo terminadas por atalho: 17; mapas 115; test_ft_story: 150 ok, 0 falha(s)

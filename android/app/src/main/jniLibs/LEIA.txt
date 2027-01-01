@@ -1,0 +1,1 @@
+Aqui ficam as libf3vb.so (arm64-v8a, x86_64) feitas por build_so.bat/.sh. Vazio no pacote: compile com o NDK.

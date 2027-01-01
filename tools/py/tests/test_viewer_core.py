@@ -121,15 +121,7 @@ class ViewerCoreTests(unittest.TestCase):
                                    "-o", str(Path(t) / "vh32.o")], capture_output=True, text=True)
             self.assertEqual(comp.returncode, 0, "video_helper32.cpp: " + comp.stderr[-3000:])
 
-    def test_mapviewer_main_syntax_with_stubs(self):
-        src = VIEWER / "src"
-        comp = subprocess.run(["g++", "-std=c++20", "-fsyntax-only", "-Wall", "-Wextra", f"-I{src}", f"-I{VIEWER / 'tests' / 'stubs'}", str(src / "mapviewer_main.cpp")],
-                              capture_output=True, text=True)
-        # v16: so o codigo de saida importa. O g++ do MinGW emite dezenas de KB de avisos por causa dos stubs de windows.h/GL contra os
-        # headers reais dele; o MSVC compila o programa de verdade (build.bat). Os avisos sao impressos para quem quiser ver.
-        self.assertEqual(comp.returncode, 0, comp.stderr[-3000:])
-        if comp.stderr.strip():
-            print(f"\n[aviso] g++ emitiu {len(comp.stderr)} bytes de avisos no teste de sintaxe do mapviewer (nao e falha)")
+    # v23.6: o F3VBMapViewer e o F3VBViewer sairam (eram OpenGL); o OBJECT/MAP BROWSER do jogo faz o papel deles.
 
     def test_analyze_cli_builds(self):
         src = VIEWER / "src"
@@ -141,11 +133,6 @@ class ViewerCoreTests(unittest.TestCase):
             run = subprocess.run([str(exe)], capture_output=True, text=True)
             self.assertEqual(run.returncode, 2)                              # sem argumentos: imprime o uso
             self.assertIn("uso:", run.stderr)
-
-    def test_viewer_main_syntax_with_stubs(self):
-        comp = subprocess.run(["g++", "-std=c++14", "-fsyntax-only", "-Wall", "-Wextra", "-I", str(VIEWER / "tests" / "stubs"),
-                               "-I", str(VIEWER / "src"), str(VIEWER / "src" / "viewer_main.cpp")], capture_output=True, text=True)
-        self.assertEqual(comp.returncode, 0, comp.stderr)
 
 
 if __name__ == "__main__":

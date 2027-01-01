@@ -34,7 +34,8 @@ struct ResEntry {
     std::uint32_t lump = 0;      // numero do lump dentro do .grp
     std::uint64_t offset = 0;    // no .grp (modo demo)
     std::uint32_t size = 0;
-    std::string path;            // modo extraido: caminho relativo em RETAIL
+    std::string path;            // modo extraido: caminho relativo em RETAIL | v23: mod: caminho completo do arquivo solto
+    int mod = -1;                // v23: -1 = da demo; >= 0 = indice do mod em Vfs::mods() (mods mais novos ganham dos mais antigos)
 };
 
 class Vfs {
@@ -48,6 +49,11 @@ public:
     bool open_extracted(const std::string& assets_dir, std::string& err);     // pasta original_assets (index.csv + RETAIL)
     void close();
 
+    // v23: MODS. Uma pasta com arquivos soltos (qualquer subpasta) cujo NOME e o do recurso da demo + a extensao do tipo
+    // (ex.: f3_logo.tga, Mainmenu.int, MA1_A1.wav): substitui o recurso da demo com o mesmo nome e tipo, ou acrescenta um novo.
+    // Chamar depois de open_demo/open_extracted; a ordem das chamadas e a prioridade (o ultimo ganha). Devolve quantos arquivos entraram.
+    std::size_t add_mod(const std::string& dir, const std::string& name);
+    const std::vector<std::string>& mods() const { return mods_; }
     bool is_open() const { return !entries_.empty(); }
     bool demo_mode() const { return demo_; }
     const std::string& root() const { return root_; }
@@ -78,6 +84,7 @@ private:
     std::multimap<std::string, std::size_t> by_name_; // chave -> indice em entries_
     std::string root_;
     bool demo_ = false;
+    std::vector<std::string> mods_;
 };
 
 // Confere se uma pasta e a demo original. Explica o motivo quando nao e.

@@ -1,0 +1,177 @@
+F3VB Engine v24.0 - teste de desenvolvimento (Z:\home\claude\demo)
+
+        videos: convertendo para .f3v (primeira vez nesta pasta)
+[OK]    video IPlogo.mve: 64 quadros mostrados em 4 s (.f3v convertido do Bink pelo decodificador do F3VB)
+[OK]    menu: mapa Mainmenu montado
+[OK]    menu: 3 modelos 3D (jogador, Armstrong, vagao)
+[OK]    menu: personagens animando (pose mudou em 2,4 s)
+[OK]    menu: vagao chegando (clipe Walk do script 00_MainMenu_Train tocando)
+[OK]    menu: nuvens andando (1 parede de ceu)
+[OK]    som: musica do menu saindo do mixer (pico 2721 de 32767)
+[INFO]  cores do menu: tela (82,68,59) | placa do vagao (108,85,85) | ceu (55,49,41) | chao (98,76,55) | GL: Mesa / llvmpipe (LLVM 20.1.2, 256 bits)  (referencia no wine/llvmpipe 1600x840: ver docs/CORES_MENU.md)
+[OK]    criacao: boneco 3D montado (CRT HumMNor (8 parte(s), anim HumM_Def_Una_Idle_01))
+[OK]    criacao: boneco animando
+[OK]    criacao: Firearms 130 e AP 25 com tudo em 5 (como o print do original)
+[OK]    mapa 00_03_Tutorial_Junktown: 36 modelos 3D, 11 personagens/criaturas, fps 5
+[OK]    mapa 00_03_Tutorial_Junktown: 11 de 11 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 28 de 33 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 4915 de 32767
+[OK]    som do mundo: 17 emissor(es) para 16 instancia(s) de som do mapa, 4 tocando, 4 preset(s) .psf lido(s)
+[OK]    camera do comeco como o original: azimute 0 (o original comeca em 0), alvo a 0 unidade(s) do jogador
+[OK]    texturas: RGBA8 2, BC1 137, BC3 7, ASTC 0 (PC: BC1/BC3; Android: ASTC 4x4)
+[OK]    registro: "-Welcome to Fallout" em branco (as acoes do jogador ficam em verde, como o original)
+[OK]    mapa 00_03_Tutorial_Junktown: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 00_03_Tutorial_Junktown: combate em tempo real com GMC Soldier (vida dele 78/80, jogador 100/100)
+[OK]    mapa 00_03_Tutorial_Junktown: porta DS_Mesa_VEntrance abriu (DS_Mesa_VEntrance_Open_In_01)
+[OK]    mapa 00_03_Tutorial_Junktown: GMC Soldier morto - animacao de morte: ossos de 0.1 a 1.3 unidades acima do chao (altura do modelo 6.0)
+[OK]    mapa 00_03_Tutorial_Junktown: GMC Soldier caiu antes de morrer (HumM_Com_2HH_Knock_ProneB_01 -> HumM_ProneB_Una_Death_01)
+[OK]    saque do corpo de GMC Soldier: 9 itens na janela Container (arma Weapons223_Minigun.WEA)
+[OK]    mapa 00_04_Tutorial_Vault: 22 modelos 3D, 6 personagens/criaturas, fps 5
+[OK]    mapa 00_04_Tutorial_Vault: 6 de 6 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 28 de 33 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 29836 de 32767
+[OK]    som do mundo: 12 emissor(es) para 6 instancia(s) de som do mapa, 4 tocando, 18 preset(s) .psf lido(s)
+[OK]    camera do comeco como o original: azimute 0 (o original comeca em 0), alvo a 0 unidade(s) do jogador
+[OK]    texturas: RGBA8 3, BC1 179, BC3 31, ASTC 0 (PC: BC1/BC3; Android: ASTC 4x4)
+[OK]    registro: "-Welcome to Fallout" em branco (as acoes do jogador ficam em verde, como o original)
+[OK]    mapa 00_04_Tutorial_Vault: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 00_04_Tutorial_Vault: combate em tempo real com Frank (vida dele 11/15, jogador 100/100)
+[OK]    mapa 00_04_Tutorial_Vault: porta DS_Vault13_Doors{1}Door01 abriu (DS_Vault13_Doors{1}Door01_Open_In_01)
+[OK]    mapa 00_04_Tutorial_Vault: Frank morto - animacao de morte: ossos de 0.2 a 1.3 unidades acima do chao (altura do modelo 6.0)
+[OK]    mapa 00_04_Tutorial_Vault: Frank caiu antes de morrer (HumM_Com_Una_Knock_ProneB_01 -> HumM_ProneB_Una_Death_01)
+[OK]    saque do corpo de Frank: 1 itens na janela Container
+[OK]    mapa 02_05_Chiefs_Fallout_Shelter: 10 modelos 3D, 1 personagens/criaturas, fps 4
+[OK]    mapa 02_05_Chiefs_Fallout_Shelter: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 28 de 33 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 27122 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 24 preset(s) .psf lido(s)
+[OK]    camera do comeco como o original: azimute 0 (o original comeca em 0), alvo a 0 unidade(s) do jogador
+[OK]    texturas: RGBA8 4, BC1 204, BC3 34, ASTC 0 (PC: BC1/BC3; Android: ASTC 4x4)
+[OK]    registro: "-Welcome to Fallout" em branco (as acoes do jogador ficam em verde, como o original)
+[OK]    mapa 02_05_Chiefs_Fallout_Shelter: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 04_0201_Furnace_Storage_Mining: 1 modelos 3D, 1 personagens/criaturas, fps 4
+[OK]    mapa 04_0201_Furnace_Storage_Mining: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 28 de 33 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 6924 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 24 preset(s) .psf lido(s)
+[OK]    camera do comeco como o original: azimute 0 (o original comeca em 0), alvo a 0 unidade(s) do jogador
+[OK]    texturas: RGBA8 5, BC1 296, BC3 35, ASTC 0 (PC: BC1/BC3; Android: ASTC 4x4)
+[OK]    registro: "-Welcome to Fallout" em branco (as acoes do jogador ficam em verde, como o original)
+[OK]    mapa 04_0201_Furnace_Storage_Mining: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 04_0202_Spelunking: 38 modelos 3D, 38 personagens/criaturas, fps 4
+[OK]    mapa 04_0202_Spelunking: 38 de 38 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 28 de 33 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 0 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 25 preset(s) .psf lido(s)
+[OK]    camera do comeco como o original: azimute 0 (o original comeca em 0), alvo a 0 unidade(s) do jogador
+[OK]    texturas: RGBA8 6, BC1 421, BC3 36, ASTC 0 (PC: BC1/BC3; Android: ASTC 4x4)
+[OK]    registro: "-Welcome to Fallout" em branco (as acoes do jogador ficam em verde, como o original)
+[OK]    mapa 04_0202_Spelunking: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 98_CanyonWater01: 1 modelos 3D, 1 personagens/criaturas, fps 4
+[OK]    mapa 98_CanyonWater01: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 28 de 33 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 9060 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 25 preset(s) .psf lido(s)
+[OK]    camera do comeco como o original: azimute 0 (o original comeca em 0), alvo a 0 unidade(s) do jogador
+[OK]    texturas: RGBA8 7, BC1 430, BC3 38, ASTC 0 (PC: BC1/BC3; Android: ASTC 4x4)
+[OK]    registro: "-Welcome to Fallout" em branco (as acoes do jogador ficam em verde, como o original)
+[OK]    mapa 98_CanyonWater01: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 98_Canyon_Random_01: 1 modelos 3D, 1 personagens/criaturas, fps 4
+[OK]    mapa 98_Canyon_Random_01: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 28 de 33 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 5868 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 25 preset(s) .psf lido(s)
+[OK]    camera do comeco como o original: azimute 0 (o original comeca em 0), alvo a 0 unidade(s) do jogador
+[OK]    texturas: RGBA8 8, BC1 449, BC3 40, ASTC 0 (PC: BC1/BC3; Android: ASTC 4x4)
+[OK]    registro: "-Welcome to Fallout" em branco (as acoes do jogador ficam em verde, como o original)
+[OK]    mapa 98_Canyon_Random_01: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    mapa 98_Canyon_Random_02: 1 modelos 3D, 1 personagens/criaturas, fps 4
+[OK]    mapa 98_Canyon_Random_02: 1 de 1 personagens com os pes no chao (diferenca < 0,05)
+[OK]    animacao: mistura Def_Idle -> Com_Idle em 250 ms (pose do meio diferente das duas pontas)
+[OK]    animacao: jogador com 28 de 33 papeis (combate, variacao, transicoes, pegar, usar, mancar...)
+        som no mapa: pico 9060 de 32767
+[OK]    som do mundo: 0 emissor(es) para 0 instancia(s) de som do mapa, 0 tocando, 25 preset(s) .psf lido(s)
+[OK]    camera do comeco como o original: azimute 0 (o original comeca em 0), alvo a 0 unidade(s) do jogador
+[OK]    texturas: RGBA8 9, BC1 466, BC3 42, ASTC 0 (PC: BC1/BC3; Android: ASTC 4x4)
+[OK]    registro: "-Welcome to Fallout" em branco (as acoes do jogador ficam em verde, como o original)
+[OK]    mapa 98_Canyon_Random_02: jogador andou 12 unidades com animacao de andar, sempre no chao
+[OK]    dialogo: Corporal Armstrong abriu (ok)
+[OK]    armas na mao dos NPCs: 5 com tamanho plausivel (menor que a altura do personagem)
+[OK]    lanca-chamas do insurgente: efeito do modo da arma (GWAM) FX_FlamerConeLarge_01.veg ligado
+[OK]    prateleira com script do Junktown: abrir rodou o OnOpen do script (AddEntry + CloseTask: tarefa do Pip-Boy anotada e concluida)
+[OK]    cachorros do Junktown: 4, o script deitou 4 vez(es) (A_PlayAnim 487, 0 deitado(s) agora)
+[OK]    objetos que quebram no Junktown: 20 de 20 (14 janelas e 6 barris com script e vida)
+[OK]    barril: levou tiro, explodiu (ent10002:fx_explosionnormallarge_01.veg) e virou DS_Street_Props{34}Busted_Barrel (SetModel + A_Kill do script)
+[OK]    janela: levou tiro, o vidro quebrou (FX_GlassShatterMedium_01) e a janela sumiu (DestroyEntity do script)
+[OK]    porta do Vault (DS_Mesa_VEntrance) montada no Junktown
+[OK]    terminal da porta do Vault (DS_Mesa_Console): com o mouse em cima fica ciano (selecao), como no video
+[OK]    console da Mesa: o script abriu a porta do Vault (A_PlayAnim + som DS_Mesa_VEntrance_Open)
+[OK]    viagem: Junktown -> Vault pelo gatilho do mapa (o jogador entrou no Vault pela entrada 1)
+[OK]    porta trancada: Door02Vault13 (0) -> "The door is locked."
+[OK]    Eyebot quebrado com o mouse em cima: tinta ciano da selecao no corpo
+[OK]    Eyebot quebrado: deitado em pane (CR_FloatingEyeBot_ProneB_Una_Twitch_01 em laco, pelo A_PlayAnim do script), efeito FX_State_FloatingEyeBot_Broken_01 ligado (raio azul + faiscas + som)
+[OK]    Eyebot: Mechanics sem o Tool Kit na mao -> "You must have a Tool Kit equipped." (Player.amx da demo)
+[OK]    Eyebot: pericias do script [Mechanics - Repair] - "You successfully repair the damaged eyebot."; Mechanics - Repair consertou e o script o levantou (CR_FloatingEyeBot_ProneB_1H_to_Com -> CR_FloatingEyeBot_Def_1H_Idle_01)
+[OK]    Eyebot consertado: o efeito de pane saiu (RemoveVEG do script)
+[OK]    gerador do Vault: pericias do script [Mechanics - Repair] (so Mechanics - Repair, como no original: o gerador nao esta "ferido")
+[OK]    gerador do Vault: Mechanics - Repair consertou; efeitos [ent10004:fx_electricaltechgeneratorsmoking_01.veg] -> [ent10004:fx_electricaltechgeneratoractive_01.veg]
+[OK]    computador do Vault depois do gerador: "-You successfully activate the vault's life support system."
+[OK]    Vault: porta Overseer_Door01VaultOverseer_000 (DS_VaultOverseer_Door01) montada e fechada: sem script e sem clipe de abrir nos dados da demo (no original tambem nao abre)
+[OK]    Vault: porta Elevator_door01Vault13_000 fechada, sem script (.DOR sem .amx, como no original)
+[OK]    Vault: porta Elevator_door01Vault13_000 abriu com o clique (DS_Vault13_Doors{3}Elevator_door01_Open_In_01)
+[OK]    Vault: porta Elevator_door01Vault13_000: fechada bloqueia o caminho, aberta libera (8 porta(s) fechada(s) no mapa)
+[OK]    container: janela da prateleira do Vault abriu com os 3 itens do mapa, como no original (3 itens)
+[OK]    container: item arrastado para a mochila
+[OK]    inventario: prateleira do Vault saqueada com TAKE ALL (3 itens)
+[OK]    Pip-Boy como o original: abre com os logos; TASKS > Area 0 > "Reach the Vault Entrance"; MAPS > Area 0 > <unnamed map 1> (mapa automatico, 2 ponto(s) explorado(s))
+[OK]    inventario: largou KitsTool_Kit.ITM no chao (monte com o modelo do item), abriu o monte e pegou de volta
+[OK]    inventario: arma de municao com dano da municao e pente (Damage 12-24 Ball, Ammo 0/8)
+[OK]    inventario: peso total (Total Weight 0 / 150)
+[OK]    inventario: arma equipada na mao 1 (.223 Autoloader, alcance 10)
+[OK]    municao: sem municao: avisou (0/8, 0 caixa(s) de municao)
+[OK]    municao: com uma caixa (Ammo223.AMO) recarregou (8/8, HumM_Com_1H_Maintenance_01)
+[OK]    municao: o tiro seguinte gastou uma bala (7/8)
+[OK]    modos da 9mm Machine Pistol: SINGLE 15AP, TARGETED 15AP, BURST 18AP, RELOAD 15AP
+[OK]    barra de acoes: modo "BURST" e "AP18" na mao (o print do original: BURST / AP18)
+[OK]    rajada: gastou 6 bala(s) de uma vez (GWAM [2] = 6), animacao HumM_Com_1H_Gun_Burst_01
+[OK]    modo RELOAD: recarregou e o registro mostra "-Reload!" (como no print)
+[OK]    Sneak: "-You begin to sneak." / "-You stop sneaking." (textos do F3.exe)
+[OK]    inventario: resistencias da armadura vestida (nenhuma armadura com GIAR)
+[OK]    modo de ataque: W segurado andou 6.20 unidades (W A S D na camera isometrica)
+[OK]    modo de ataque: soltou o W e o jogador parou
+[OK]    selecao: Male Vault Dweller com a tinta ciano e 2 discos (FX_Selection_Critter_Medium_01)
+[OK]    menu de contexto: Look/Skill/Cancel
+[OK]    menu de contexto: Look mostrou a descricao em cima do alvo: You see a young man.
+[INFO]  efeitos: 0 de arma sempre ligados, 2 modelos de efeito montados, 1 luzes de efeito
+[OK]    controle: conectado (autoteste)
+[OK]    controle: stick direito moveu o cursor 388 px
+[OK]    controle: Y abriu o inventario
+[OK]    controle: B fechou o inventario
+[OK]    controle: LB mudou o zoom (fov 6.00 -> 7.00)
+[OK]    controle: stick esquerdo andou 5.60 unidades (sem modo de ataque)
+[OK]    controle: soltou o stick e o jogador parou
+[OK]    controle: RT ligou o modo de ataque
+[OK]    controle: RT de novo desligou
+[OK]    Spelunking: 21 coiotes (00_Animals_Coyote) e 16 radescorpioes (00_Radscorpion_Small), 37 com o script rodando
+[OK]    Spelunking: em 15 s o script fez 21 coiote(s) e 16 radescorpiao(oes) passearem (A_Wander), 12 andando agora
+[OK]    Spelunking: 37 de 37 bichos com os pes no chao depois de passear
+[OK]    Spelunking: ninguem ataca sozinho (coiotes WARY com o time 1: SetTeamAttitude(time, 1, 2) no OnCreate; radescorpioes neutros)
+[OK]    Spelunking: o jogador bateu num radescorpiao (modelo HumFWir do .CRT da demo) e ele revidou (State_Com_Stupid -> A_Attack; vida do jogador 100 -> 99, dele 7/10) em 9 s
+[OK]    Spelunking: o jogador bateu num coiote e ele revidou (OnAttacked -> A_Attack; vida do jogador 100 -> 97, dele 11/15) em 4 s
+[OK]    morte do jogador: os bichos mataram o jogador (vida 2 -> 0) em 3 s
+[OK]    morte do jogador: "-You have died." no log (texto do original)
+[OK]    morte do jogador: o corpo caiu no chao - ossos de 0.1 a 1.3 acima do chao (altura 6.0), animacao HumM_ProneB_Una_Death_01
+[OK]    morte do jogador: os bichos pararam de atacar o corpo (0 ainda mirando)
+[OK]    morte do jogador: caixa "You have died." depois de 4 s (DONE volta ao menu)
+[OK]    morte do jogador: DONE voltou ao menu principal
+
+natives sem efeito chamadas pelos scripts: nenhuma
+
+RESULTADO: TUDO OK (0 falha(s))

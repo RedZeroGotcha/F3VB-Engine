@@ -133,6 +133,7 @@ void Vfs::close() {
     packs_.clear();
     pack_size_.clear();
     by_name_.clear();
+    mods_.clear();
     root_.clear();
     demo_ = false;
 }
@@ -235,6 +236,33 @@ bool Vfs::open_demo(const std::string& dir, std::string& err) {
     return true;
 }
 
+std::size_t Vfs::add_mod(const std::string& dir, const std::string& name) {
+    if (entries_.empty() || !dir_exists(dir)) return 0;
+    const int idx = static_cast<int>(mods_.size());
+    mods_.push_back(name);
+    std::size_t n = 0;
+    std::error_code ec;
+    for (std::filesystem::recursive_directory_iterator it(fs_path(dir), ec), end; !ec && it != end; it.increment(ec)) {
+        if (!it->is_regular_file(ec)) continue;
+        const std::u8string u = it->path().filename().u8string();
+        const std::string fn(reinterpret_cast<const char*>(u.data()), u.size());
+        const std::size_t dot = fn.find_last_of('.');
+        if (dot == std::string::npos || dot == 0) continue;
+        const std::uint32_t t = res_type_for_ext(fn.substr(dot + 1));
+        if (!t) continue;                           // extensao que a demo nao usa (leia-me, imagens de previa...)
+        const std::u8string up = it->path().u8string();
+        ResEntry re;
+        re.name = fn.substr(0, dot);
+        re.type = t;
+        re.size = static_cast<std::uint32_t>(it->file_size(ec));
+        re.path.assign(reinterpret_cast<const char*>(up.data()), up.size());
+        re.mod = idx;
+        add_entry(std::move(re));
+        ++n;
+    }
+    return n;
+}
+
 bool Vfs::open_extracted(const std::string& dir, std::string& err) {
     close();
     std::string why;
@@ -277,11 +305,13 @@ const ResEntry* Vfs::find(const std::string& name, std::uint32_t type) const {
     const std::string k = key(name);
     const auto range = by_name_.equal_range(k);
     const ResEntry* any = nullptr;
+    const ResEntry* best = nullptr;                 // v23: com mods, o do mod de maior prioridade ganha
     for (auto it = range.first; it != range.second; ++it) {
         const ResEntry& e = entries_[it->second];
-        if (type == 0 || e.type == type) return &e;
-        if (!any) any = &e;
+        if (type == 0 || e.type == type) { if (!best || e.mod > best->mod) best = &e; continue; }
+        if (!any || e.mod > any->mod) any = &e;
     }
+    if (best) return best;
     if (type == 0) return any;
     // os scripts de dialogo sao SMA_Script mas citados como .amx
     if (type == RT_AMX) return find(name, RT_SMA);
@@ -309,6 +339,10 @@ std::vector<const ResEntry*> Vfs::list(std::uint32_t type) const {
 
 bool Vfs::read(const ResEntry& e, std::vector<std::uint8_t>& out, std::string& err) const {
     out.clear();
+    if (e.mod >= 0) {                               // v23: arquivo solto de um mod
+        if (!read_whole_file(e.path, out)) { err = "nao consegui abrir o arquivo do mod " + e.path; return false; }
+        return true;
+    }
     if (!demo_) {
         std::string rel = e.path;
 #ifdef _WIN32
@@ -351,6 +385,7 @@ bool Vfs::read_file(const std::string& filename, std::vector<std::uint8_t>& out)
 }
 
 std::string Vfs::where(const ResEntry& e) const {
+    if (e.mod >= 0) return "mod " + (static_cast<std::size_t>(e.mod) < mods_.size() ? mods_[static_cast<std::size_t>(e.mod)] : std::string("?")) + ": " + e.path;
     if (demo_) return (e.pack < packs_.size() ? packs_[e.pack] : std::string("?")) + ".grp#" + std::to_string(e.lump);
     return "RETAIL/" + e.path;
 }

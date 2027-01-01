@@ -1,0 +1,160 @@
+F3VB Engine v23.6 - CONFERENCIA ITEM POR ITEM
+================================================
+Pedidos do autor de 27/11 15:42 (com 5 prints do v23.5 em Vulkan, Windows, RTX 3050) e de 27/11 18:10, e o plano PLANO_V23_6.md.
+
+Legenda:
+  [FEITO]     corrigido/acrescentado e testado na sandbox
+  [CONFERIDO] comparado com a demo original rodando no Wine (copia na sandbox; nada foi executado no PC do autor)
+  [IGUAL]     conferido no original: o F3VB ja fazia igual, nada a mudar
+  [V24]       fica para o v24 (o motivo esta escrito)
+  [FORA DO ALCANCE] depende do PC/aparelho do autor (o motivo esta escrito)
+
+------------------------------------------------------------------------------------------------
+A. PEDIDOS (texto do autor)
+------------------------------------------------------------------------------------------------
+1. "o jogo continua crashando em OpenGL, acho bom remover o OpenGL e so manter full VK e DX12" (27/11 15:42)
+   [FEITO] O OpenGL saiu do jogo inteiro. Nao ha mais caminho OpenGL para fechar o jogo.
+           - Saiu o backend OpenGL (gfx/backend_gl.cpp) e a criacao de contexto WGL (Windows), GLX/EGL (Linux) e EGL (Android).
+           - Saiu o GLDebug do .ini.
+           - Sairam as ferramentas so de OpenGL: F3VBViewer, F3VBMapViewer e o prototipo F3VBMobileLinux. O OBJECT BROWSER e o
+             MAP BROWSER do jogo fazem o papel delas.
+           - Um F3VB.ini antigo com Renderer=gl46 ou gles32 vira vulkan, e o log avisa.
+
+2. "remova o OpenGL do Windows, Linux e Android ... DX12 so pra Windows" (27/11 15:42)
+   [FEITO] Windows: Vulkan (padrao) e Direct3D 12. Linux: Vulkan. Android: Vulkan (o manifesto exige Vulkan 1.0).
+           Conferido nos binarios:
+           - F3VB.exe nao importa opengl32.dll (importa d3d12, dxgi, d3dcompiler_47, vulkan-1...);
+           - F3VB do Linux so carrega libX11 e libvulkan (nada de libGL/libEGL/libGLES);
+           - libf3vb.so do Android liga com --no-undefined sem nenhum simbolo gl*/egl* (andchk.sh: 52 fontes, LINK_OK);
+           - o projeto CMake inteiro compila para Windows (checar_windows.sh): todos os alvos, 0 avisos.
+
+3. "O Android e full VK igual o Linux e no Android o ASTC e pra todas as GPUs e nao alterado" (27/11 15:42)
+   [FEITO] No Android as texturas do mundo sao SEMPRE ASTC 4x4, em qualquer GPU, mesmo nas que tambem tem BC (a Xclipse 920, por
+           exemplo). O TextureCompression do .ini nao muda isso no Android; a tela Setup mostra "ASTC 4x4 (always on Android)".
+           So se o aparelho nao tiver ASTC no Vulkan as texturas vao em RGBA8 (o log diz). Nunca troca para BC.
+           Teste no PC com a mesma regra (F3VB_TEST_ASTC=1) no SwiftShader, um Vulkan por software que tem BC E ASTC, como a
+           Xclipse: 506 texturas em ASTC, 0 em BC, autoteste inteiro OK. A imagem e igual a do Vulkan com BC.
+           Para isso o Vulkan do Linux ganhou a superficie XCB (o SwiftShader nao tem a Xlib).
+
+4. "essa faca que ficou gigante no jogo na mao do insurgente" (27/11 15:42; prints 15:33:26 e 15:34:57)
+   [FEITO] Era regressao do v23.5: a escala crua (1,0) para esqueleto "parado", feita para as portas do Vault, pegou tambem a
+           faca presa na mao. Agora a regra vale so para cenario (DOR/USE/CON). Nos 8 mapas do autoteste, quem usa a escala crua
+           e: 18 portas Door01 e 2 portas do elevador do Vault, 2 DS_Mesa_VEntrance, 2 DS_Mesa_Console e o vagao do menu.
+           Nenhum personagem e nenhuma arma.
+           Autoteste novo: "armas na mao dos NPCs: 5 com tamanho plausivel" (a arma tem de ser menor que a altura do personagem).
+           OK no Linux Vulkan, Linux Vulkan+ASTC, Wine Vulkan e Wine D3D12. Nas fotos de combate e morte em Junktown, o insurgente
+           morto aparece sem a lamina gigante.
+
+5. "o menu de criacao do player que nao tinha aquela aba de idade da demo e sexo e etc igual da demo" (27/11 15:42; print 15:32:24)
+   [FEITO][CONFERIDO] No original (Wine), clicar no nome, na idade ou no sexo abre o painel CharGen_NAS.int (Name/Age/Sex) por cima
+           de ST/PE. Medido e reproduzido:
+           - nome: vem todo selecionado (fundo azul); digitar troca; o cursor pisca;
+           - idade: setas e dois digitos, de 0 a 99, parando nas pontas (medido: 90 cliques em + param em 99, 110 em - param em 00);
+             comeca em 21 (Default_PC.CRT);
+           - sexo: botoes homem/mulher marcados; mulher troca o boneco (HumF), os penteados e esconde bigode/barba;
+           - DONE ou Enter fecham.
+           Antes o F3VB trocava os valores direto no clique (idade 16..45 em volta). Testado no F3VB com cliques de verdade:
+           21 -> 24, Female (boneco HumFNor), "Max" digitado, DONE fecha.
+           Achado novo no Wine: no DONE final o original grava <nome>.CRT em Documentos\F3\Characters e pergunta se pode
+           sobrescrever. [V24] entrou no FALTA_NO_JOGO.md.
+
+6. "conferi oque faltou no jogo" (27/11 15:42)
+   [FEITO] FALTA_NO_JOGO.md atualizado:
+           - CharGen_NAS.int passou de "[decodificar]" a "[feito v23.6]";
+           - a ficha .CRT salva no DONE entrou como falta [V24].
+           Conferido no Wine neste v23.6:
+           - o painel de nome/idade/sexo;
+           - o registro "Targeted attack on entity." (item 8);
+           - a mira de ataque (item 9);
+           - a pergunta de sobrescrever a ficha.
+           Os textos em portugues que ainda apareciam com o jogo em ingles foram corrigidos (item 10).
+           O que sobrou da lista (mapa da area, Feedback.int, animacoes de transicao, efeitos de passos etc.) continua no
+           FALTA_NO_JOGO.md, para as proximas versoes.
+
+7. "a RTX e so pro Windows no v24 ... testado so em uma GPU Nvidia dedicada (RTX 3050)" / "No v24 quero suporte ao Tactics de
+   verdade" (27/11 15:42 e 18:10)
+   [V24] Escrito no PLANO_V24.md, secao 7:
+           - RTX so no Windows;
+           - testada so na RTX 3050;
+           - opcao desligada por padrao, sem mudar o visual "Original (demo)";
+           - Linux e Android sem RTX por enquanto.
+           O Tactics de verdade continua na secao 3.
+
+8. Registro "-Targeted attack on entity." repetido (prints 15:33:26 e 15:34:57; plano secao 4)
+   [CONFERIDO][IGUAL] No Wine, em Junktown, cada ordem de ataque (arma + clique no alvo) escreve uma linha. 3 ordens seguidas
+           deram 4 linhas iguais: o original NAO junta linhas repetidas. O F3VB faz o mesmo (uma linha por clique de ataque),
+           entao nao mudou.
+           Diferenca que fica (escolha do F3VB): o original desliga o modo de ataque depois de cada ordem; no F3VB ele fica ligado
+           (combate com W A S D).
+
+9. Mira sob o alvo selecionado (print 15:34:57; plano secao 7)
+   [CONFERIDO][IGUAL] No modo de ataque o original mostra a mira vermelha (AttackCursor.tga: circulo, cruz e setinha) sobre o
+           alvo em ciano. O F3VB usa o mesmo AttackCursor.tga.
+
+10. Textos em portugues com o jogo em ingles (visto nos 5 prints: titulo "Van Buren (demo tecnica)")
+   [FEITO] Com o jogo em ingles:
+           - titulo da janela: "F3VB Engine v23.6 - Van Buren (tech demo)";
+           - em ingles tambem as caixas de erro (pasta da demo, grafico que nao abre, menu que nao carregou) e o titulo do seletor
+             de pasta do Windows.
+           Conferido por script: todo texto passado a say()/tr() tem a versao em ingles.
+
+11. "Sim, e o programa de monitoramento" (27/11 18:10)
+   [OK] O painel de GPU/CPU no canto esquerdo dos prints e do programa do autor; nada a fazer no jogo.
+
+------------------------------------------------------------------------------------------------
+B. PRINTS (27/11 15:42)
+------------------------------------------------------------------------------------------------
+15:29:53 - Setup, aba GRAPHICS (Graphics API Vulkan, Texture compression On (BC1/BC3))
+   [FEITO] Graphics API:
+           - Windows: so Vulkan / Direct3D 12;
+           - Linux e Android: so Vulkan.
+           Texture compression:
+           - PC: On (BC1/BC3);
+           - Android: "ASTC 4x4 (always on Android)".
+           Titulo da janela em ingles. Os comentarios do F3VB.ini (Renderer) foram atualizados e o GLDebug saiu.
+15:31:33 - menu principal em Vulkan, 60 fps
+   [OK] Nada errado no jogo. O painel de GPU/CPU e o programa de monitoramento do autor. Titulo corrigido (A.10).
+15:32:24 - criacao de personagem ("None / AGE 22 / MALE", dica "Skin Color")
+   [FEITO] Painel NOME/IDADE/SEXO (A.5). A dica mostra o titulo e a imagem que o .int de cada botao define (no original, a
+           imagem do Vault Boy aparece, por exemplo, no DONE; o "Skin Color" nao tem imagem).
+15:33:26 - Junktown: insurgente morto com a faca gigante, registro com "Targeted attack on entity." repetido
+   [FEITO] faca (A.4); registro conferido (A.8).
+15:34:57 - fala do GMC Soldier, alvo ciano com a mira, linha vermelha de dano, faca gigante
+   [FEITO] faca (A.4); mira conferida (A.9); a linha vermelha de dano continua (DamageLog=0 desliga).
+
+------------------------------------------------------------------------------------------------
+C. TESTES DO v23.6 (sandbox)
+------------------------------------------------------------------------------------------------
+Autotestes (o jogo inteiro: video, menu, criacao, 8 mapas, combate, portas, barril, inventario, dialogo, Vault...):
+  [OK] Linux Vulkan (lavapipe)                                   160 OK, 0 falhas
+  [OK] Linux Vulkan + regra do Android (F3VB_TEST_ASTC=1, SwiftShader com BC e ASTC)
+                                                                 160 OK, 0 falhas; 506 texturas ASTC, 0 BC
+  [OK] Windows no Wine, Vulkan                                   160 OK, 0 falhas
+  [OK] Windows no Wine, Direct3D 12 (vkd3d)                      160 OK, 0 falhas; BC1 466, BC3 42, ASTC 0
+  [OK] Teste do Vault (F3VB_VAULTTEST=1), Linux Vulkan            22 OK, 0 falhas
+  Em todos: "armas na mao dos NPCs: 5 com tamanho plausivel" (faca gigante corrigida).
+  Os autotestes OpenGL (gl46/gles32) sairam junto com o OpenGL.
+  Obs.: o Wine D3D12 rodou com o .exe de 19:52; o .exe entregue (19:56) so acrescenta a regravacao do F3VB.ini antigo, testada no
+  Linux (Renderer=gles32 + GLDebug=1 -> Renderer=vulkan, comentario novo, GLDebug apagado).
+
+Painel NOME/IDADE/SEXO: cliques de verdade (xdotool) no F3VB em Vulkan: abrir pela idade, 21 -> 24, Female (boneco HumFNor),
+  "Max" digitado por cima do "None" selecionado, DONE fecha.
+
+Testes de unidade (C++): test_core, test_f3map, test_v12, test_v20, test_v21, test_v23, test_v23_1 (51 ok), test_world, test_walk,
+  test_vfx, test_ragdoll, test_script, test_ui, test_texcomp: todos OK. (test_bink precisa de um video .mve; codigo nao mudou.)
+Testes Python: 136 OK. Os 2 testes de sintaxe do F3VBViewer/F3VBMapViewer sairam com as ferramentas.
+
+Builds:
+  [OK] Linux: F3VB e ferramentas (cmake), AppImage F3VB_Engine-v23.6-x86_64.AppImage (testado: abre em Vulkan; .ini antigo
+       com gl46 vira vulkan).
+  [OK] Windows: F3VB.exe (Vulkan + D3D12, sem opengl32.dll) e o projeto CMake inteiro cruzado (checar_windows.sh): todos os alvos,
+       0 avisos, F3VBVideo32.exe (32 bits).
+  [OK] Android: andchk.sh, 52 fontes, libf3vb.so liga com --no-undefined, nenhum simbolo GL/EGL. Manifesto exige Vulkan.
+       Versao 0.23.6 (versionCode 31).
+
+------------------------------------------------------------------------------------------------
+D. FORA DO ALCANCE / PARA O AUTOR TESTAR
+------------------------------------------------------------------------------------------------
+- RTX 3050 de verdade (Vulkan e D3D12 no Windows): na sandbox o Windows roda no Wine (Vulkan pelo lavapipe, D3D12 pelo vkd3d).
+- Android num aparelho de verdade: na sandbox, o libf3vb.so compila e liga (andchk.sh) e a regra do ASTC roda no SwiftShader; o APK
+  nao foi instalado num aparelho.

@@ -44,6 +44,8 @@ std::vector<std::string> command_line_args() {
     return out;
 }
 
+void set_command_line(int, char**) {}
+
 std::string env_utf8(const char* name) {
     wchar_t b[32768] = {0};
     return GetEnvironmentVariableW(widen(name).c_str(), b, 32767) > 0 ? narrow(b) : std::string();
@@ -58,7 +60,7 @@ std::string pick_folder(HWND owner, const std::wstring& title, const std::string
         dlg->GetOptions(&opts);
         dlg->SetOptions(opts | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM | FOS_PATHMUSTEXIST);
         dlg->SetTitle(title.c_str());
-        dlg->SetOkButtonLabel(L"Usar esta pasta");
+        dlg->SetOkButtonLabel(title.find(L"escolha a pasta") != std::wstring::npos ? L"Usar esta pasta" : L"Use this folder");       // o titulo ja vem no idioma do jogo
         if (!start.empty()) {
             IShellItem* folder = nullptr;
             if (SUCCEEDED(SHCreateItemFromParsingName(widen(start).c_str(), nullptr, IID_IShellItem, reinterpret_cast<void**>(&folder)))) { dlg->SetFolder(folder); folder->Release(); }
@@ -133,75 +135,6 @@ float KeyValueFile::getf(const std::string& k, float def) const {
     return static_cast<float>(std::atof(it->second.c_str()));
 }
 
-// ------------------------------------------------------------------------------------------------ OpenGL "moderno" no contexto 1.x
-namespace {
-typedef BOOL(WINAPI* PFN_ChoosePF)(HDC, const int*, const FLOAT*, UINT, int*, UINT*);
-typedef BOOL(WINAPI* PFN_SwapInterval)(int);
-LRESULT CALLBACK dummy_proc(HWND h, UINT m, WPARAM w, LPARAM l) { return DefWindowProcA(h, m, w, l); }
-}  // namespace
-
-int choose_msaa_pixel_format(HINSTANCE inst, HDC target_dc, int want_samples, int& format_out) {
-    format_out = 0;
-    WNDCLASSA wc;
-    std::memset(&wc, 0, sizeof wc);
-    wc.lpfnWndProc = dummy_proc;
-    wc.hInstance = inst;
-    wc.lpszClassName = "F3VBDummyGL";
-    RegisterClassA(&wc);
-    HWND w = CreateWindowExA(0, wc.lpszClassName, "", WS_OVERLAPPEDWINDOW, 0, 0, 16, 16, nullptr, nullptr, inst, nullptr);
-    if (!w) return 0;
-    HDC dc = GetDC(w);
-    PIXELFORMATDESCRIPTOR pfd;
-    std::memset(&pfd, 0, sizeof pfd);
-    pfd.nSize = sizeof pfd; pfd.nVersion = 1;
-    pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
-    pfd.iPixelType = PFD_TYPE_RGBA; pfd.cColorBits = 32; pfd.cDepthBits = 24;
-    int got = 0;
-    const int pf = ChoosePixelFormat(dc, &pfd);
-    if (pf && SetPixelFormat(dc, pf, &pfd)) {
-        HGLRC rc = wglCreateContext(dc);
-        if (rc && wglMakeCurrent(dc, rc)) {
-            PFN_ChoosePF choose = reinterpret_cast<PFN_ChoosePF>(reinterpret_cast<void*>(wglGetProcAddress("wglChoosePixelFormatARB")));
-            if (choose) {
-                for (int s = want_samples; s >= 2 && !got; s /= 2) {
-                    const int attrs[] = {
-                        0x2001 /*WGL_DRAW_TO_WINDOW_ARB*/, 1, 0x2010 /*WGL_SUPPORT_OPENGL_ARB*/, 1, 0x2011 /*WGL_DOUBLE_BUFFER_ARB*/, 1,
-                        0x2013 /*WGL_PIXEL_TYPE_ARB*/, 0x202B /*WGL_TYPE_RGBA_ARB*/, 0x2014 /*WGL_COLOR_BITS_ARB*/, 32, 0x2022 /*WGL_DEPTH_BITS_ARB*/, 24,
-                        0x2003 /*WGL_ACCELERATION_ARB*/, 0x2027 /*WGL_FULL_ACCELERATION_ARB*/,
-                        0x2041 /*WGL_SAMPLE_BUFFERS_ARB*/, 1, 0x2042 /*WGL_SAMPLES_ARB*/, s, 0};
-                    int fmt = 0;
-                    UINT n = 0;
-                    if (choose(target_dc, attrs, nullptr, 1, &fmt, &n) && n > 0 && fmt > 0) { format_out = fmt; got = s; }
-                }
-            }
-            wglMakeCurrent(nullptr, nullptr);
-        }
-        if (rc) wglDeleteContext(rc);
-    }
-    ReleaseDC(w, dc);
-    DestroyWindow(w);
-    return got;
-}
-
-void set_vsync(bool on) {
-    PFN_SwapInterval f = reinterpret_cast<PFN_SwapInterval>(reinterpret_cast<void*>(wglGetProcAddress("wglSwapIntervalEXT")));
-    if (f) f(on ? 1 : 0);
-}
-
-bool gl_has_extension(const char* name) {
-    const char* ext = reinterpret_cast<const char*>(glGetString(GL_EXTENSIONS));
-    if (!ext || !name) return false;
-    const std::size_t n = std::strlen(name);
-    for (const char* p = ext; (p = std::strstr(p, name)) != nullptr; p += n)
-        if ((p == ext || p[-1] == ' ') && (p[n] == ' ' || p[n] == 0)) return true;
-    return false;
-}
-
-float max_anisotropy() {
-    if (!gl_has_extension("GL_EXT_texture_filter_anisotropic") && !gl_has_extension("GL_ARB_texture_filter_anisotropic")) return 1.f;
-    GLfloat v = 1.f;
-    glGetFloatv(0x84FF /* GL_MAX_TEXTURE_MAX_ANISOTROPY_EXT */, &v);
-    return v < 1.f ? 1.f : v;
-}
+// v23.6: as funcoes do OpenGL (pixel format com MSAA, contexto 4.6, extensoes) sairam junto com o backend OpenGL.
 
 }  // namespace f3v

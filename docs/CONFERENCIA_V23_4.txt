@@ -1,0 +1,159 @@
+F3VB Engine v23.4 - CONFERENCIA ITEM POR ITEM
+================================================
+Pedido do autor de 26/11 19:00 e o zip v23_3-f3vb-test.zip (22 prints + 12 logs). Cada pedido e cada imagem, com o que foi feito.
+
+Legenda:
+  [FEITO]    corrigido/acrescentado e testado na sandbox
+  [PARCIAL]  parte feita; o que falta esta escrito
+  [PENDENTE] fica para o v23.5 (motivo escrito)
+  [OK]       conferido, ja estava igual ao original
+
+------------------------------------------------------------------------------------------------
+A. PEDIDOS DA MENSAGEM
+------------------------------------------------------------------------------------------------
+1. Tela Setup: o mouse nao aparece no Windows; as setas nao navegam (uma tecla abria a pasta, outra saia)
+   [FEITO] Seta do sistema visivel na tela Setup (WM_SETCURSOR no Windows, XUndefineCursor no Linux).
+           Teclado: Cima/Baixo (abas, linhas, rodape), Esquerda/Direita (aba, botao, valor), Enter/espaco, Tab, Esc (QUIT, Esc de novo
+           sai). O controle faz o mesmo (direcional, A, B, START, LB/RB).
+           A pasta do jogo so abre com Enter no botao. Testado no Xvfb; o .exe do Windows compila com o WM_SETCURSOR.
+
+2. OpenGL sempre fecha o jogo
+   [PARCIAL] Os logs do autor: o menu em OpenGL funciona, e o jogo fecha logo apos "carregando o mapa 00_03_Tutorial_Junktown..."
+             sem crash_*.txt. Vulkan e Direct3D 12 funcionam.
+             Na sandbox o mesmo .exe em OpenGL 4.6 (Wine + Mesa) passa o autoteste inteiro, sem nenhuma mensagem de erro do driver
+             (GLDebug=1). valgrind e ASan sem erro.
+             Corrigido/acrescentado:
+               - conferencia de cada desenho (fora do buffer = descartado + log), em todas as APIs;
+               - envios de textura antigos descartados quando a textura e recriada;
+               - registro de travamento tambem para abort/terminate/chamada pura/parametro invalido;
+               - filtro de travamento recolocado depois do renderer e a cada carregamento;
+               - marcos do carregamento no log ("carregando: ...");
+               - GLDebug=1 no F3VB.ini: mensagens do driver no log.
+             FALTA: confirmar no PC do autor (sem NVIDIA na sandbox). Se ainda fechar: rodar com GLDebug=1 e mandar o log; depois
+             com TextureCompression=off. A ultima linha "carregando: ..." diz a fase.
+
+3. GL ES 3.2 no .ini virava 4.6: "deixar o ES 3.2 so no Android e o 4.6 no PC"
+   [FEITO] Windows: OpenGL 4.6 / Vulkan / Direct3D 12. Linux: OpenGL 4.6 / Vulkan. Android: OpenGL ES 3.2 / Vulkan.
+           Os comentarios do Renderer no .ini mudam por plataforma. "gles32" no PC vira gl46, e o log diz isso.
+           (No Linux o GLES fica so para o autoteste, com F3VB_RENDERER=gles32: e o caminho do Android.)
+
+4. Cattle Prod: o choque no corpo e a queda juntos, como na demo ("tudo separado")
+   [FEITO] Raios do FX_HitElectrical_01 entre juntas do proprio corpo a cada 0,2 s, enquanto o alvo treme (Stunned).
+           Se morrer, cai depois do tremor (Knock_ProneB -> ProneB_Una_Death). Brilho azul (InnerGlow) visivel.
+           Conferido quadro a quadro (F3VB_SHOCKTEST=1, 40 fotos).
+           O jogador comeca desarmado (PUNCH/PUNCH), como no original (prints 215724_940 e 215742_643); o Cattle Prod fica na
+           mochila. StartArmed=1 no .ini volta ao jeito antigo.
+
+5. Fixar o Android
+   [PARCIAL] Os 53 fontes do libf3vb.so compilam como Android e linkam sem simbolo faltando (andchk.sh).
+             Caminho GLES 3.2 (o do Android) no autoteste Linux gles32. Versao 0.23.4 / versionCode 29.
+             FALTA: o APK de verdade no aparelho (a sandbox nao tem o NDK nem um celular); o autor compila pelo build do Android.
+
+6. Base de reconhecimento do Fallout Tactics
+   [FEITO] Leitor .bos (ZIP) + inflate (RFC 1951) + CRC32, codigo nosso (viewer/src/ft/ft_bos.*); comando F3VBCheck --ft <pasta>.
+           Com os arquivos do autor (so leitura, 5 .bos do core em ingles: entities_0, gui_0, locale_0, loc-mis_ABCDE, mis-core_A):
+           4.007 arquivos lidos, 0 erros de CRC. Nada foi gravado na pasta do jogo.
+           O v24 (Tactics de verdade) comeca quando o v23 estiver fechado, como pedido.
+
+7. Cross-compile: 3 sistemas x APIs
+   [FEITO] Windows: F3VB.exe, F3VBCheck.exe, F3VBMapViewer.exe, F3VBUiPreview.exe e todos os alvos (checar_windows.sh) + 32 bits.
+           Linux: todos os alvos. Android: libf3vb.so (compilado e linkado).
+           Autotestes: ver a secao D.
+
+8. "Vamos continuar se for necessario um v23.5, v23.6"
+   [OK] Os itens [PARCIAL]/[PENDENTE] abaixo ficam para o v23.5.
+
+------------------------------------------------------------------------------------------------
+B. ITENS DO ZIP (pedidos escritos no texto do autor)
+------------------------------------------------------------------------------------------------
+B1. Menus e audios que faltaram na criacao de personagem
+   [PARCIAL] Comparado com o print 215742_902: os 16 tracos, os 7 grupos de Appearance, Hit Points 100/100 e OPTIONS/DONE/CANCEL
+             conferem.
+             O "Name" grande no pergaminho do print e a dica (lblToolTipTitle) com o mouse em cima do nome; o F3VB faz o mesmo.
+             Todos os botoes do .int usam f3_button_down_01/f3_button_up_01, e o F3VB toca esses dois.
+             Corrigido: o log "som : nao existe na demo" ao clicar DONE (o final da musica pedia o som "").
+             Resistencias: no print do video "0%", no Wine (a demo do autor) "-0%". Ficou "-0%", o valor medido.
+             FALTA: se houver outro som que o autor ouviu no original e nao no F3VB, dizer qual (os .int nao trazem outros).
+
+B2. Menus de inventario em locais (janela de saque solta)
+   [FEITO] Janela Container.int solta em cima do corpo ou da prateleira, como nos prints 215724_384 ("Communist Insurgent") e
+           215725_015 (prateleira do Vault): titulo, icones, Done / Take All. Segue a camera. Fecha com Done, Esc, Take All, ou
+           quando o jogador se afasta. Com o inventario aberto, volta para a area da descricao (arrastar itens).
+
+B3. Registros vermelhos de dano
+   [FEITO] Vermelho: "The door is locked." (670/1299), "You must have a Tool/Security/First Aid Kit equipped." (845/846/847), 671
+           e o dano no jogador. Branco: "You unlocked the door." (848), 672. Verde: acoes e as mensagens de sucesso dos scripts
+           (print 215724_744: vermelho, branco, verde, verde).
+           O texto do dano: o print 215724_456 mostra "... that did 16 damage", com o comeco borrado (nao esta no .stf nem no
+           F3.exe). O F3VB escreve "You were hit/burned/shocked that did N damage". O comeco e a nossa leitura do print.
+
+B4. Animacao do Cattle Prod + choque eletrico
+   [FEITO] Ver A4.
+
+B5. Vault com o computador
+   [PARCIAL] Print 215724_744: computador ciano, "Multi-Monitor Computer" ao lado do cursor e o Look em tarja em cima.
+             Feito: o nome do prototipo ao lado do cursor para objetos usaveis, e o Look em tarja em cima do objeto. O texto vem do
+             .stf: "These multi-monitor computer stations are useful for running diagnostics and surveillance camera feed while the
+             user is working on something else."
+             O clique direito abre Look/Use/Skill/Cancel no computador.
+             FALTA: no teste da sandbox o Computer07c (93,2 / 86,5) fica atras de uma parede que nao e cortada naquela camera.
+             Conferir no v23.5 o corte das paredes dessa sala do Vault.
+
+B6. Fogos nos carros
+   [PARCIAL] Efeito do carro: FX_FireExtraLarge_01.veg em Junktown (51,2 / 91,9). As 5 partes do efeito estao montadas, incluindo a
+             fumaca escura smoke1 (148 particulas).
+             Diferenca com o print 215724_456: no video a fumaca cobre o alto das chamas; no F3VB as chamas saem mais saturadas.
+             FALTA (v23.5): medir no Wine o brilho das chamas e o tom da fumaca.
+
+B7. Menus pequenos (inventory/look/skill) funcionando soltos na gameplay
+   [FEITO] O menu de contexto abre com o clique direito em qualquer alvo do mundo: personagem, corpo, porta, container e objeto
+           usavel (o computador do Vault). Nao depende do menu do jogador. O Look mostra a descricao em cima do alvo.
+           A janela de saque tambem e solta (B2).
+
+------------------------------------------------------------------------------------------------
+C. CADA IMAGEM DO ZIP
+------------------------------------------------------------------------------------------------
+IMG_20261125_215724_336.jpg  walkthrough, Junktown: registro "Welcome to Fallout" branco + acoes verdes ............ [OK] igual
+IMG_20261125_215724_384.jpg  walkthrough: janela de saque solta "Communist Insurgent" (Done / Take All) .......... [FEITO] B2
+IMG_20261125_215724_456.jpg  walkthrough: carro pegando fogo + linha vermelha "... that did 16 damage" ....... [PARCIAL] B3/B6
+IMG_20261125_215724_511.jpg  walkthrough, Junktown: registro (sneak, targeted, Reload!) ......................... [OK] igual
+IMG_20261125_215724_552.jpg  walkthrough, corredor: registro ...................................................... [OK] igual
+IMG_20261125_215724_661.jpg  original, inventario: "Cattle Prod" / linha em branco / descricao ......... [FEITO] nome + linha + texto
+IMG_20261125_215724_744.jpg  walkthrough, Vault: computador ciano, nome, Look, registro vermelho/branco/verde ....... [PARCIAL] B5/B3
+IMG_20261125_215724_940.jpg  original: inicio de Junktown, PUNCH/PUNCH (desarmado) ............... [FEITO] comeca desarmado (A4)
+IMG_20261125_215725_015.jpg  walkthrough, Vault: janela de saque solta na prateleira .............................. [FEITO] B2
+IMG_20261125_215736_469.jpg  F3VB v23.3: tela Setup (sem seta, sem navegacao) ..................................... [FEITO] A1
+IMG_20261125_215742_643.jpg  original: Junktown com o Armstrong, PUNCH/PUNCH ............................ [FEITO] desarmado (A4)
+IMG_20261125_215742_830.jpg  F3VB v23.3: fala do Armstrong em tarja ................................................ [OK] igual
+IMG_20261125_215742_902.jpg  original: criacao de personagem (Appearance, Name, tracos) ............................. [PARCIAL] B1
+IMG_20261125_215742_954.jpg  F3VB v23.3 (Vulkan): Cattle Prod no insurgente, choque separado ........................ [FEITO] A4
+IMG_20261125_215743_076.jpg  F3VB v23.3: menu principal (HUD de desempenho) ........................................ [OK] sem mudanca
+IMG_20261125_215743_208.jpg  F3VB v23.3 (Direct3D 12): insurgente morto ............................................ [OK] (D3D12 funciona)
+IMG_20261125_215743_215.jpg  F3VB.ini com Renderer=gl32 (GL ES no PC) ..................................... [FEITO] A3 (ES so no Android)
+IMG_20261125_215743_216.jpg  F3VB v23.3: menu principal ............................................................. [OK]
+IMG_20261125_215743_365.jpg  F3VB v23.3: inventario (descricao vazia) ............................... [FEITO] nome + descricao, tambem sob o mouse
+IMG_20261125_215743_496.jpg  F3VB v23.3: "GMC Soldier" ciano + nome ................................................ [OK] (personagens ja tinham)
+IMG_20261125_215749_928.jpg  F3VB v23.3: menu principal (antes do OpenGL fechar) ...................................... [PARCIAL] A2
+IMG_20261125_215750_588.jpg  F3VB v23.3: menu principal (idem) ....................................................... [PARCIAL] A2
+
+Logs (12): 4 sessoes OpenGL fecham ao carregar o mapa (A2); a Vulkan (521 s) e a Direct3D 12 (121 s) fecham normalmente; as outras
+sao a tela Setup (saiu sem jogar). "som : nao existe na demo" ao clicar DONE: corrigido (B1).
+
+------------------------------------------------------------------------------------------------
+D. TESTES DO v23.4
+------------------------------------------------------------------------------------------------
+Autotestes completos (videos, menu, criacao, 8 mapas, combate, morte, portas, container solto, Look, dialogo):
+  AUTOTESTE_LINUX_GL46_V23_4.txt       159 [OK], 0 [FALHA]
+  AUTOTESTE_LINUX_GLES32_V23_4.txt     159 [OK], 0 [FALHA]
+  AUTOTESTE_LINUX_VULKAN_V23_4.txt     159 [OK], 0 [FALHA]
+  AUTOTESTE_WINE_D3D12_V23_4.txt       159 [OK], 0 [FALHA]
+  AUTOTESTE_WINE_GL46_V23_4.txt        159 [OK], 0 [FALHA]
+  AUTOTESTE_WINE_VULKAN_V23_4.txt      159 [OK], 0 [FALHA]
+Linux GLES 3.2 + ASTC 4x4 (caminho do Android, F3VB_TEST_ASTC=1): Junktown com 45 texturas ASTC, 16,0 MB -> 4,0 MB.
+Teste da interface (F3VB_UITEST=1, Vault e Junktown): nome e Look do computador, menu de contexto, janela de saque solta, registro
+vermelho/branco, fotos dos 3 fogos.
+Testes de unidade: test_script, test_texcomp, test_ui, test_v12, test_v20, test_v21, test_v23, test_v23_1 (51 ok), test_vfx,
+test_walk, test_world, test_ragdoll: todos ok. Python: 138 passaram.
+Windows cruzado: todos os alvos (checar_windows.sh) + F3VBVideo32 (32 bits). Android: libf3vb.so com 53 fontes, linkado.
+F3VBCheck --ft: 5 .bos do autor, 4.007 arquivos, 0 erros de CRC.
+

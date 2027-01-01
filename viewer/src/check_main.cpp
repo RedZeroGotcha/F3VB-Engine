@@ -8,6 +8,9 @@
 //   F3VBCheck --demo <pasta> --models                       -> v20: monta os personagens/objetos 3D de TODAS as entidades de todos os mapas
 //                                                              (.b3d + .gr2 + prototipos, direto dos .grp) e conta quantos deram certo
 // Codigo de saida 0 = tudo certo. Portavel (Windows/Linux).
+#include "ft/ft_bos.h"
+#include <filesystem>
+#include <cctype>
 #include <cstdio>
 #include <cstring>
 #include <map>
@@ -119,7 +122,15 @@ int check_all(const Vfs& v, const std::string& demo) {
         pub_ok += sv.ran_ok; pub_fail += sv.ran_fail;
         for (const auto& kv : sv.unimplemented) missing[kv.first] += kv.second;
         for (const std::string& u : sv.unresolved) { ++bad; std::printf("  script %s: native sem registro: %s\n", e->name.c_str(), u.c_str()); }
-        for (const std::string& f : sv.failures) std::printf("  script %s: public com erro: %s\n", e->name.c_str(), f.c_str());
+        // v22: as 9 publics com erro (10 Krieger e 13 Ike) foram rastreadas instrucao a instrucao (Machine::set_trace): o PROPRIO bytecode
+        // da demo desequilibra a pilha (ex.: NTA1_N20 empurra 4 celulas e o STACK limpa 5; "PUSH.C 0" como contagem de argumentos com
+        // 1 argumento). Nao e erro da VM; nenhum no de dialogo chama essas funcoes (os 40 dialogos rodam inteiros). Ficam como "conhecidas".
+        static const char* kKnown[] = {"N20", "N21", "NTA1_N20", "NTA1_N21", "RL1_N19", "RL3_N17", "RL5_N17", "RL6_N17", "NTA2_N3"};
+        for (const std::string& f : sv.failures) {
+            bool known = false;
+            for (const char* k : kKnown) if (f.rfind(std::string(k) + ":", 0) == 0) known = true;
+            std::printf("  script %s: public com erro: %s%s\n", e->name.c_str(), f.c_str(), known ? "  [conhecida: bytecode original desequilibrado, nunca chamada]" : "");
+        }
         if (!sv.has_dialogue) continue;
         ++dlg;
         auto di = ScriptInstance::from_bytes(bytes, e->name, 1, 1234, err);
@@ -130,8 +141,8 @@ int check_all(const Vfs& v, const std::string& demo) {
         if (ok) ++dlg_ok; else { ++bad; std::printf("  dialogo %s: FALHA: %s\n", e->name.c_str(), d.error().c_str()); }
         dlg_lines += d.lines().size(); dlg_choices += d.choices().size();
     }
-    std::printf("scripts (.amx + .sma): %zu na demo, %zu carregados na VM | publics: %zu rodaram, %zu com erro | dialogos: %zu de %zu percorridos sem erro (%zu falas)\n",
-                n, loaded, pub_ok, pub_fail, dlg_ok, dlg, dlg_lines);
+    std::printf("scripts (.amx + .sma): %zu na demo, %zu carregados na VM | publics: %zu rodaram, %zu com erro | dialogos: %zu de %zu percorridos sem erro (%zu falas, %zu opcoes)\n",
+                n, loaded, pub_ok, pub_fail, dlg_ok, dlg, dlg_lines, dlg_choices);
     std::string ms;
     for (const auto& kv : missing) ms += (ms.empty() ? "" : ", ") + kv.first + " x" + std::to_string(kv.second);
     std::printf("natives ainda so registradas (sem efeito no jogo): %s\n", ms.empty() ? "nenhuma" : ms.c_str());
@@ -150,7 +161,7 @@ int check_all(const Vfs& v, const std::string& demo) {
             if (ent.kind != "CRT" || a.anim_length(AN_IDLE) <= 0.1f || a.clip_index[AN_WALK] < 0) continue;
             ++crit;
             bool all = true;
-            for (int r = 0; r < AN_COUNT; ++r) if (a.clip_index[r] < 0) { all = false; miss += " " + ent.prototype + ":" + actor_anim_name(r); }
+            for (int r = 0; r < AN_OPEN; ++r) if (a.clip_index[r] < 0) { all = false; miss += " " + ent.prototype + ":" + actor_anim_name(r); }
             if (all) ++anim_full;
             float gy;
             if (!g.height(ent.pos[0], ent.pos[2], ent.pos[1] + 0.5f, gy)) { ++no_ground; continue; }
@@ -158,7 +169,7 @@ int check_all(const Vfs& v, const std::string& demo) {
         }
         std::printf("  %-34s chao %6zu tri | %2d personagens, %2d com as 6 animacoes, %d sem chao | maior diferenca do .map ao chao %.2f (%s)%s%s\n",
                     e->name.c_str(), g.triangles(), crit, anim_full, no_ground, worst, worst_name.c_str(), miss.empty() ? "" : " | faltam:", miss.c_str());
-        if (no_ground) bad += no_ground;
+        if (no_ground && g.triangles() > 0) bad += no_ground;   // v22: mapa de teste sem nenhum triangulo de chao (zz_TestMapsTest_Building) nao conta
     }
     // --- sons
     std::size_t wav = 0, wav_ok = 0;
@@ -174,8 +185,46 @@ int check_all(const Vfs& v, const std::string& demo) {
 
 }  // namespace
 
+// v23.4: base do Fallout Tactics (plano v24): F3VBCheck --ft "<pasta do Fallout Tactics>" so LE os .bos (ZIP) da pasta e de core/:
+// quantas entradas, os tipos de arquivo e se todas descomprimem com o nosso inflate (CRC conferido). Nada e gravado na pasta do jogo.
+int check_tactics(const std::string& dir) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    std::vector<fs::path> bos;
+    for (const fs::path& d : {fs::path(dir), fs::path(dir) / "core"}) {
+        for (fs::directory_iterator it(d, ec), end; !ec && it != end; it.increment(ec)) {
+            std::string ext = it->path().extension().string();
+            for (char& c : ext) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            if (ext == ".bos") bos.push_back(it->path());
+        }
+        ec.clear();
+    }
+    if (bos.empty()) { std::printf("Fallout Tactics: nenhum .bos em %s nem em %s/core\n", dir.c_str(), dir.c_str()); return 1; }
+    int bad_total = 0;
+    for (const fs::path& p : bos) {
+        ft::BosArchive a; std::string err;
+        if (!a.open(p.string(), err)) { std::printf("%s: NAO abriu (%s)\n", p.string().c_str(), err.c_str()); ++bad_total; continue; }
+        std::map<std::string, int> ext; int ok = 0, bad = 0; unsigned long long bytes = 0;
+        for (const ft::BosEntry& e : a.entries()) {
+            const std::size_t dot = e.name.rfind('.');
+            std::string x = dot == std::string::npos ? "(sem)" : e.name.substr(dot);
+            for (char& c : x) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+            ++ext[x];
+            std::vector<std::uint8_t> out;
+            if (a.read(e, out, err)) { ++ok; bytes += out.size(); }
+            else if (++bad <= 5) std::printf("  falha %s: %s\n", e.name.c_str(), err.c_str());
+        }
+        std::printf("%s: %zu arquivo(s), %d ok, %d com erro, %.1f MB descomprimidos\n", p.filename().string().c_str(), a.entries().size(), ok, bad, static_cast<double>(bytes) / 1048576.0);
+        for (const auto& kv : ext) std::printf("  %-8s %6d\n", kv.first.c_str(), kv.second);
+        bad_total += bad;
+    }
+    std::printf("Fallout Tactics: %zu .bos, %s\n", bos.size(), bad_total ? "COM ERROS" : "tudo leu");
+    return bad_total ? 1 : 0;
+}
+
 int main(int argc, char** argv) {
-    std::string demo, assets, f3map_dir;
+    std::string demo, assets, f3map_dir, list_type;
+    for (int i = 1; i + 1 < argc; ++i) if (std::string(argv[i]) == "--ft") return check_tactics(argv[i + 1]);   // v23.4
     bool maps = false, models = false, all = false;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
@@ -185,14 +234,22 @@ int main(int argc, char** argv) {
         else if (a == "--maps") maps = true;
         else if (a == "--models") models = true;
         else if (a == "--tudo") all = true;
+        else if (a == "--listar") list_type = next();        // v22: lista os recursos de um tipo (wav, amx, map, int...)
         else if (a == "--f3map") f3map_dir = next();
-        else if (a == "-h" || a == "--help") { std::puts("uso: F3VBCheck --demo <pasta da demo> [--assets <original_assets>] [--maps [--f3map <pasta dos .f3map>]] [--models]"); return 0; }
+        else if (a == "-h" || a == "--help") { std::puts("uso: F3VBCheck --demo <pasta da demo> [--assets <original_assets>] [--maps [--f3map <pasta dos .f3map>]] [--models] | F3VBCheck --ft <pasta do Fallout Tactics>"); return 0; }
     }
     if (demo.empty()) { std::puts("diga a pasta da demo: F3VBCheck --demo \"<pasta>\""); return 2; }
     Vfs v;
     std::string err;
     if (!v.open_demo(demo, err)) { std::printf("demo NAO abriu: %s\n", err.c_str()); return 1; }
     std::printf("demo: %s | %zu recursos em %zu .grp\n", demo.c_str(), v.size(), v.packs().size());
+    if (!list_type.empty()) {   // v22: F3VBCheck --demo X --listar wav
+        const std::uint32_t t = res_type_for_ext(list_type);
+        int n = 0;
+        for (const ResEntry& e : v.entries()) if (e.type == t || res_type_name(e.type) == list_type) { std::printf("%s\t%s\n", e.name.c_str(), v.where(e).c_str()); ++n; }
+        std::printf("%d recurso(s) do tipo %s\n", n, list_type.c_str());
+        return 0;
+    }
     std::map<std::string, int> by_type;
     for (const ResEntry& e : v.entries()) ++by_type[res_type_name(e.type)];
     for (const auto& kv : by_type) std::printf("  %-18s %5d\n", kv.first.c_str(), kv.second);

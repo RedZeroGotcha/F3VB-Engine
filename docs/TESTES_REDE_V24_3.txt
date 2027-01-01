@@ -1,0 +1,79 @@
+== Van Buren, Wine vulkan, h
+[17:50:21.963] VBREDE ok hospedar 
+[17:50:45.373] VBREDE ok jogador Guest no mapa 00_03_Tutorial_Junktown
+[17:50:49.864] VBREDE ok vi o outro andar
+[17:51:27.245] VBREDE ok viagem do grupo: 00_04_Tutorial_Vault
+[17:51:35.832] VBREDE ok o outro saiu
+[17:51:35.832] VBREDE fim: 5 ok, 0 falhas
+== Van Buren, Wine vulkan, c
+[17:50:35.539] VBREDE ok entrar 
+[17:50:46.269] VBREDE ok nasci perto de Hosty
+[17:50:55.402] VBREDE ok andei
+[17:50:55.402] VBREDE alvo Dog vida 15
+[17:50:59.516] VBREDE ok o dano voltou de quem hospeda: Dog 15 -> 7
+[17:51:00.300] VBREDE inimigo Dog
+[17:51:11.379] VBREDE ok o inimigo revidou no cliente: vida 100 -> 95
+[17:51:12.810] VBREDE ok larguei um item e o monte apareceu
+[17:51:12.810] VBREDE ok peguei de volta
+[17:51:14.218] VBREDE ok conversa pela rede: 5 respostas: How can I help you, citizen?
+[17:51:17.109] VBREDE ok resposta escolhida: continua
+[17:51:17.468] VBREDE ok cai
+[17:51:24.108] VBREDE ok levantei com 50 de vida
+[17:51:24.460] VBREDE ok 596 globais, 1 tarefas, relogio 32 s
+[17:51:24.461] VBREDE viagem para 00_04_Tutorial_Vault
+[17:51:27.716] VBREDE ok viagem do grupo: 00_04_Tutorial_Vault
+[17:51:31.553] VBREDE ok porta aberta pela rede
+[17:51:35.588] VBREDE fim: 14 ok, 0 falhas
+== Tactics, Wine vulkan
+[18:22:45.669] F3VB Engine v24.3 | exe em Z:\tmp\wt_vulkan_c | argumentos: "--tactics-rede" "127.0.0.1"
+[18:22:46.465] tactics-rede: abrindo
+[18:22:46.832] tactics-rede: sala
+[18:22:48.517] tactics-rede: esperando
+[18:22:48.932] tactics-rede: jogo
+[18:24:22.676] tactics-rede: fim: Auto join is the last one standing.
+[18:22:25.359] F3VB Engine v24.3 | exe em Z:\tmp\wt_vulkan_h | argumentos: "--tactics-rede" "host"
+[18:22:27.042] tactics-rede: abrindo
+[18:22:27.415] tactics-rede: sala
+[18:22:48.531] tactics-rede: esperando
+[18:22:48.743] tactics-rede: jogo
+[18:24:22.746] tactics-rede: fim: Auto join is the last one standing.
+== Van Buren, Wine d3d12, h
+[17:52:12.712] VBREDE ok hospedar 
+[17:52:54.301] VBREDE ok jogador Guest no mapa 00_03_Tutorial_Junktown
+[17:53:03.410] VBREDE ok vi o outro andar
+[17:58:35.680] VBREDE ok viagem do grupo: 00_04_Tutorial_Vault
+[17:59:28.953] VBREDE ok o outro saiu
+[17:59:28.953] VBREDE fim: 5 ok, 0 falhas
+== Van Buren, Wine d3d12, c
+[17:52:42.312] VBREDE ok entrar 
+[17:52:55.323] VBREDE ok nasci perto de Hosty
+[17:53:26.749] VBREDE ok andei
+[17:53:26.749] VBREDE alvo Dog vida 15
+[17:53:44.259] VBREDE ok o dano voltou de quem hospeda: Dog 15 -> 7
+[17:53:45.613] VBREDE inimigo Dog
+[17:56:20.751] VBREDE ok o inimigo revidou no cliente: vida 100 -> 94
+[17:56:31.725] VBREDE ok larguei um item e o monte apareceu
+[17:56:31.726] VBREDE ok peguei de volta
+[17:56:39.915] VBREDE ok conversa pela rede: 5 respostas: How can I help you, citizen?
+[17:57:30.713] VBREDE ok resposta escolhida: continua
+[17:57:30.756] VBREDE ok cai
+[17:58:22.880] VBREDE ok levantei com 50 de vida
+[17:58:22.888] VBREDE ok 596 globais, 1 tarefas, relogio 29 s
+[17:58:22.888] VBREDE viagem para 00_04_Tutorial_Vault
+[17:58:37.748] VBREDE ok viagem do grupo: 00_04_Tutorial_Vault
+[17:59:05.684] VBREDE ok porta aberta pela rede
+[17:59:28.946] VBREDE fim: 14 ok, 0 falhas
+== Tactics, Wine d3d12
+[18:24:44.628] F3VB Engine v24.3 | exe em Z:\tmp\wt_d3d12_c | argumentos: "--tactics-rede" "127.0.0.1"
+[18:24:46.678] tactics-rede: abrindo
+[18:24:46.810] tactics-rede: sala
+[18:24:49.132] tactics-rede: esperando
+[18:24:50.472] tactics-rede: jogo
+[18:26:22.541] tactics-rede: fim: Auto join is the last one standing.
+[18:26:25.253] tactics-rede: abrindo
+[18:24:24.659] F3VB Engine v24.3 | exe em Z:\tmp\wt_d3d12_h | argumentos: "--tactics-rede" "host"
+[18:24:25.925] tactics-rede: abrindo
+[18:24:26.389] tactics-rede: sala
+[18:24:49.034] tactics-rede: esperando
+[18:24:50.376] tactics-rede: jogo
+[18:26:22.261] tactics-rede: fim: Auto join is the last one standing.

@@ -1,0 +1,121 @@
+F3VB Engine v23.5 - CONFERENCIA ITEM POR ITEM
+================================================
+Pedidos do autor de 26/11 21:40, 26/11 22:32 e 27/11 09:02, e os pendentes do v23.4 (CONFERENCIA_V23_4.txt).
+
+Legenda:
+  [FEITO]    corrigido/acrescentado e testado na sandbox
+  [CONFERIDO] comparado com a demo original rodando no Wine
+  [PARCIAL]  parte feita; o que falta esta escrito
+  [FORA DO ALCANCE] depende do PC/aparelho do autor (o motivo esta escrito)
+
+------------------------------------------------------------------------------------------------
+A. PEDIDOS
+------------------------------------------------------------------------------------------------
+1. "E as portas do Vault... arrumar isso de vez" (26/11 21:40)
+   [FEITO][CONFERIDO] As portas do Vault pareciam sempre abertas: a folha da porta nao aparecia. Eram duas causas:
+           - a malha saia 10x menor (esqueleto parado na origem -> escala 100/1024 errada);
+           - a textura tem alfa 0 e era recortada; no original so os materiais *IMAGE_ALPHA* recortam.
+           Agora aparecem os paineis das portas fechadas, como no original. A caixa de clique e o bloqueio da porta fechada passaram
+           a ter o tamanho certo.
+           Clique pela caixa inteira do modelo, e nao mais por uma coluna estreita na origem.
+           Porta do elevador (sem script): abre no clique, como no original (Wine). Antes nao dava para clicar.
+           Porta do gerador: trancada; o Security Kit NA MAO + Use Skill destranca ("You unlocked the door.").
+           8 portas Door01: abrem e fecham pelo script do original.
+           Porta do Supervisor: sem script e sem clipe de abrir nos dados da demo; fica fechada, com nome e Look.
+
+2. "Tente manter... o mais fiel possivel... debugar os arquivos e VM originais" (26/11 22:32)
+   [FEITO] A demo original rodou no Wine comecando direto no Vault (Override/sys.ini na copia da sandbox; nada no PC do autor).
+           Os scripts originais foram desmontados: Player.amx, gerador, computador e portas.
+           Achado na VM: o Player.amx confere o kit NA MAO (IsItemEquipped) e mostra 845/846/847 em vermelho (DisplayStringRef
+           255,0,0). Antes o F3VB pulava o script do jogador; agora ele roda no OnMessage, como no original.
+
+3. "Quero tudo do Vault (portas, computadores, motores, scripts, tudo mesmo)" (27/11 09:02)
+   [FEITO][CONFERIDO] O caminho completo, em teste automatico (F3VB_VAULTTEST=1, 22 verificacoes, docs/AUTOTESTE_VAULT_*_V23_5.txt):
+           - prateleira: 3 itens (Power Helmet, Security Kit, Tool Kit), igual ao original; titulo "Storage Shelf";
+           - gerador sem kit -> "You must have a Tool Kit equipped." em vermelho;
+           - Tool Kit na mao -> "You successfully repair the malfunctioning generator.";
+           - o gerador avisa todos (mensagem 20) -> o computador liga ("Powering Up") -> "You successfully activate the vault's
+             life support system.";
+           - porta do gerador sem kit -> "You must have a Security Kit equipped."; com o kit -> destranca e abre;
+           - elevador -> abre e leva a Junktown (gatilho do mapa);
+           - Eyebot quebrado -> conserto com o Tool Kit (autoteste completo);
+           - mouse em cima de cada objeto: ciano + nome; computador e gerador sempre visiveis (nao somem no escuro).
+           Kits na mao: dois cliques no kit colocam na mao 2 (antes os kits nao se equipavam).
+           Cursores do original: mao (UseCursor) em objetos usaveis e PickupCursor em itens no chao.
+
+4. "Fechar esses passos... finalizar eles de vez" (27/11 09:02)
+   [FEITO] Os passos abertos da lista de progresso foram conferidos um a um e fechados (secao D).
+
+------------------------------------------------------------------------------------------------
+B. PENDENTES DO v23.4
+------------------------------------------------------------------------------------------------
+B1. Fogo dos carros
+   [FEITO][CONFERIDO] Comparado no Wine com o carro de Junktown.
+           - MaxParticles do .veg e o limite do sistema sempre (50): antes o fogo grande tinha ~150 particulas somando e virava uma
+             bola amarela-branca; agora fica laranja, e da para ver o carro atras;
+           - os decalques do chao ficam no chao sob o efeito, nao mais no teto do carro (o anel brilhante sumiu, como no original).
+           Fogo medio e do barril: iguais ao original (comparados lado a lado).
+
+B2. Linha vermelha de dano
+   [CONFERIDO] A demo no Wine NAO escreve dano no registro (fogo e insurgentes, testado). O video do walkthrough escreve.
+           Ficou ligada porque o autor pediu; DamageLog=0 no .ini desliga (fica como a build do Wine).
+
+B3. Computador do Vault atras da parede
+   [FEITO] Nao era a parede: o computador nao era desenhado fora do disco de luz do jogador. Agora objetos ficam visiveis, so mais
+           escuros, como no original; so personagens somem no escuro.
+
+B4. Resistencias "0%"/"-0%"
+   [CONFERIDO] O original no Wine mostra "-0%" de novo. Fica "-0%".
+
+B5. Crash do OpenGL na NVIDIA
+   [FORA DO ALCANCE] A sandbox nao tem placa NVIDIA. Os diagnosticos do v23.4 continuam: GLDebug=1, marcos do carregamento e
+           registro de travamento. Para fechar: rodar uma vez em OpenGL com GLDebug=1 e mandar o log.
+
+B6. APK Android no aparelho
+   [FORA DO ALCANCE] libf3vb.so compila e linka com 53 fontes; o caminho GLES 3.2 + ASTC e testado no Linux. O APK depende do
+           NDK/aparelho do autor. Versao 0.23.5 / versionCode 30.
+
+------------------------------------------------------------------------------------------------
+C. TESTES DO v23.5
+------------------------------------------------------------------------------------------------
+Autotestes completos (videos, menu, criacao, 8 mapas, combate, morte, portas, container, Eyebot/gerador/computador com os kits,
+Look, dialogo), arquivos docs/AUTOTESTE_*_V23_5.txt:
+  Linux  OpenGL 4.6   159 [OK], 0 [FALHA]
+  Linux  GLES 3.2     159 [OK], 0 [FALHA]   (caminho do Android)
+  Linux  Vulkan       159 [OK], 0 [FALHA]
+  Wine   OpenGL 4.6   159 [OK], 0 [FALHA]   (o F3VB.exe do Windows)
+  Wine   Vulkan       159 [OK], 0 [FALHA]
+  Wine   Direct3D 12  159 [OK], 0 [FALHA]
+Teste do Vault (F3VB_VAULTTEST=1): OpenGL 4.6 22 [OK] e Vulkan 22 [OK], 0 [FALHA].
+Testes de unidade: test_script, test_texcomp, test_ui, test_v12, test_v20, test_v21, test_v23, test_v23_1 (51 ok), test_vfx,
+test_walk, test_world (com o Player.amx: sem kit a porta continua trancada), test_ragdoll: todos ok. Python: 138 passaram.
+Windows cruzado: todos os alvos (checar_windows.sh) + F3VBVideo32 (32 bits). Android: libf3vb.so com 53 fontes, linkado.
+Comparacao com o original no Wine: chargen ("-0%"), Vault (prateleira, portas, computador, cursor), Junktown (fogos, dano).
+
+------------------------------------------------------------------------------------------------
+D. PASSOS DA LISTA DE PROGRESSO (todos fechados)
+------------------------------------------------------------------------------------------------
+Passos que estavam abertos e o que os fecha:
+  57 v23.2 Junktown (janelas, barris, caes, lanca-chamas, prateleira) .... autoteste: janela, barril explodindo, lanca-chamas,
+                                                                            prateleira com script (OnOpen + tarefa do Pip-Boy) - [OK]
+  58 v23.2 Spelunking e portas do Supervisor/elevador ...................... autoteste: 21 coiotes + 16 radescorpioes; porta do
+                                                                            elevador abre (clique, v23.5); Supervisor: sem
+                                                                            clipe/script nos dados, fica fechada - [OK]
+  59 v23.2 morte do jogador ................................................ autoteste: caixa "You have died." e volta ao menu - [OK]
+  60 v23.2 comparar com o open-vanburen ...................................... feito no v23.2 (ANALISE_V23_2.md); o resto agora e
+                                                                            conferido direto no original (Wine + scripts) - [OK]
+  61 v23.2 testes, docs, conferencia, pacotes ............................... entregues no v23.2/v23.3 - [OK]
+  64 Medir no original (fogo, rajada, mirado, recarga, linha vermelha) ....... v23.3 + v23.5 (fogo do carro, sem linha de dano no
+                                                                            Wine) - [OK]
+  65 Pendencias do v23.2 (colisao das portas, item no chao, mapa da area) ... colisao das portas com a caixa da pose (v23.5); item no
+                                                                            chao e monte no autoteste; mapa da area no v23.3 - [OK]
+  66 v23.3 testes e pacotes ................................................. entregue no v23.3 - [OK]
+  67 OpenGL ................................................................. protecoes e diagnosticos no motor; GL ES so no Android.
+                                                                            A causa no PC do autor depende do log com GLDebug=1 (B5)
+  70 Vault e interface do mundo ............................................. v23.4 + v23.5 - [OK]
+  71 Criacao de personagem .................................................. conferida com o original (v23.4, Wine no v23.5) - [OK]
+  72 Fogo dos carros ........................................................ B1 - [OK]
+  73 Android + base do Tactics .............................................. libf3vb.so + GLES/ASTC testados, .bos lidos sem erro.
+                                                                            O APK no aparelho depende do autor (B6)
+  74 v23.4 validacao e entrega .............................................. entregue em 26/11 - [OK]
+  75 v23.5 portas e usaveis do Vault ........................................ A1-A3 - [OK]

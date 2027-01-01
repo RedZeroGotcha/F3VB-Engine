@@ -1,0 +1,105 @@
+F3VB Engine v23 - CONFERENCIA (o que foi pedido e o que foi feito, item por item)
+==================================================================================
+Pedidos de 14/11 (16:52 e 21:36) e de 17/11 (20:40), com os 2 prints do POCO F7.
+Legenda: [FEITO] = feito e testado; [PARCIAL] = parte feita (o que falta esta escrito); [NAO] = nao feito (motivo);
+[NO APARELHO] = feito e testado aqui, falta a sua confirmacao no PC/celular.
+
+Testes (os binarios finais do v23):
+- Windows pelo wine, videos pelo ajudante + binkw32.dll da demo: docs/AUTOTESTE_WINE_V23.txt (TUDO OK, 83 itens).
+- Windows pelo wine com VideoNative=1 (o .f3v no Windows): docs/AUTOTESTE_WINE_F3V_V23.txt (TUDO OK, 83 itens).
+- Linux GLX: docs/AUTOTESTE_LINUX_V23.txt (TUDO OK, 83 itens). Linux OpenGL ES 3 (o caminho do Android):
+  docs/AUTOTESTE_LINUX_GLES_V23.txt (TUDO OK, 83 itens). Agora com VIDEO e SOM: os videos tocam pelo .f3v e o som foi gravado em .wav
+  (F3VB_AUDIO_WAV) e conferido (pan, musica, sons do mapa). No v22.4 essas duas linhas falhavam no Linux.
+- test_v23 (novo: arquivos de som, sorteio, vozes do mixer), test_bink (novo: contra o FFmpeg, os 2 videos), test_v20 (+ mods),
+  test_v21, test_v12, test_script, test_ui, test_vfx, test_walk, test_ragdoll, test_world: todos OK. F3VBCheck --tudo: OK.
+- Android: os 48 fontes da libf3vb.so compilados como Android e linkados com --no-undefined: OK.
+- Windows: F3VB.exe, F3VBCheck.exe, F3VBMapViewer.exe, F3VBUiPreview.exe sem NENHUM aviso de compilacao (-Wall -Wextra).
+
+PEDIDO DE 14/11 16:52
+ 1. [FEITO] [NO APARELHO] "As letras do Object Browser e do Map Browser estao meio bugadas" (print do menu no POCO F7: "IAn BulDom").
+    - Li o print ampliado: as letras sao PEDACOS de outras letras, nao uma fonte errada.
+    - Causa: o desenho de texto (GuiGL) guardava a textura de cada fonte pelo ENDERECO do atlas. Quando o jogo acrescenta fontes do
+      sistema (o seletor de pasta do Android faz isso, e o carregamento faz de novo), os atlas sao apagados e um atlas novo pode nascer
+      no mesmo endereco: a textura velha (outra fonte/tamanho) era usada com as coordenadas do atlas novo.
+    - Provado aqui: depois de apagar, o atlas novo nasceu no mesmo endereco em 4 de 15 tamanhos.
+    - Correcao: "geracao" dos atlas (UiAssets::atlas_generation); quando muda, o GuiGL apaga as texturas e refaz. O mesmo vale para
+      set_faithful_fonts, que tambem apagava os atlas.
+    - Tambem testei a Roboto do Android (a variavel, a que o POCO usa) no nosso rasterizador: desenha certo.
+    - Falta: conferir no seu POCO F7.
+ 2. [FEITO] "Sistema de video da engine convertido para um formato que funciona no Linux e Android": ver itens 11 e 12.
+ 3. [FEITO] "Audio completo": ver item 10.
+ 4. [FEITO] "Antes de tudo, veja como o resto dos efeitos graficos, UI, animacoes e audios da engine se comportam, os que te mostrei
+    nas fotos": docs/ANALISE_V23.md (animacoes, selecao, menu de contexto, efeitos de arma, raios, som, video), cada coisa marcada
+    [confirmado] (visto nos dados ou no F3.exe) ou [hipotese].
+ 5. [PARCIAL] "Adicionar a maioria no v23 quando estiver bem analisado". Entrou:
+    - animacoes: mistura de 0,25 s entre clipes + 16 papeis (eram 7): combate, fidget, transicoes, pegar, usar, mancar, esquiva, panico;
+    - selecao do original (FX_Selection_Critter_Medium_01): ciano pulsando + aneis no chao, em personagens, portas e objetos;
+    - menu de contexto do clique direito (Talk/Look/Inv/Skill/Open/Close/Use/Cancel);
+    - choque do Cattle Prod sempre ligado (raios do VEG), efeito e som de cada ataque, impacto pelo tipo de dano;
+    - modelos, tinta e luzes dos .veg;
+    - som completo (item 10).
+    Falta (docs/FALTA_NO_JOGO.md, secao 7): tamanho do fogo do carro/tocha comparado ao print, luzes vermelhas sobre as portas do
+    Vault (luzes dinamicas do mapa), rastros (trails), cabeca recebendo a tinta da selecao, animacoes de equipar/derrubado.
+
+PEDIDO DE 14/11 21:36
+ 6. [FEITO] "Continue o v23 completo": itens acima e abaixo.
+
+PEDIDO DE 17/11 20:40
+ 7. [FEITO] "Um menu antes do principal in-game, so de configuracoes, pra salvar local da pasta do jogo, mods, graficos, API, etc."
+    Tela de pre-configuracao (run_launcher) antes do menu, com 4 abas:
+    - GAME: pasta da demo (CHANGE), idioma, videos de abertura, tocador dos videos (Windows), camera seguindo, botoes de toque;
+    - GRAPHICS: janela/tela cheia, tamanho da janela, API, MSAA, VSync, anisotropico, efeitos, selecao, nevoa de guerra, morte/ragdoll;
+    - AUDIO: volume geral, musica, efeitos, ambiente, som ligado;
+    - MODS: cada pasta de mods\ com On/Off (os mods de verdade: arquivos soltos que trocam/acrescentam recursos da demo, Vfs::add_mod).
+    Botoes START GAME, DEFAULTS, "Show at startup", QUIT; mouse, toque (lado esquerdo do valor volta, direito avanca) e teclado
+    (setas, Tab, Enter, Esc). O que precisa de janela nova (MSAA, tamanho, API) reinicia o jogo sozinho no START.
+    Testado: as 4 abas em foto (Linux e wine), teclado (Tab/setas/Enter/Esc), MSAA trocado -> reinicio automatico, API trocada ->
+    reabriu como F3VB_GLES, mod ligado -> o logo do menu trocado por um tga vermelho.
+ 8. [FEITO] [NO APARELHO] "Tanto pra Linux com Android alem do Windows": o mesmo codigo nos tres; no Android a tela usa o toque e a
+    escala 1,7 do seletor; testado aqui no Linux, no wine e compilado como Android. Falta ver no POCO F7.
+ 9. [NAO, com alternativa FEITA] "Pra nao precisar mais de .ini e salvar todas as configs fora do jogo dentro do executavel mesmo".
+    Gravar dentro do executavel nao da nos tres sistemas:
+    - Windows: o .exe aberto fica travado (nao da para gravar nele rodando) e .exe que se altera e tratado como virus;
+    - Linux: o AppImage e so leitura;
+    - Android: o APK e assinado; mudar um byte invalida a assinatura e o app nao abre mais.
+    Alternativa: a tela de pre-configuracao grava tudo sozinha na hora; voce nao precisa abrir nem editar o F3VB.ini nunca mais.
+    Explicado em docs/ANALISE_V23.md, secao 7.
+10. [FEITO] "Suporte a audio completo em todas as plataformas".
+    - Formatos da demo lidos: .psf (presets), .gsf (grupos), FO3.gls (ducking), .pce (musica), .sco (lista de pecas).
+    - Som do mundo: distancia (raios do preset), pan pela direcao na tela, sorteio do .wav, volume/tom aleatorios, intervalo entre
+      repeticoes, limite por grupo, ducking.
+    - Instancias de som de cada mapa (Junktown: vento x10, coiote x5, fogo; Vault: bipes x6). Antes o vento tocava em todo mapa.
+    - Efeito SOUND de cada .veg (fogo, gerador, poeira, armas, explosoes, passos), AttachSound/RemoveSound/MapSoundSetActive (tambem no
+      jogo salvo), passos pelo preset, porta grande do Vault com o proprio preset.
+    - Musica do menu pela peca MA1_PS2.pce, terminando com MA1_END ao comecar o jogo. (No jogo o original nao toca musica:
+      "PlayMusic() unimplemented" no F3.exe.)
+    - Por sistema: Windows waveOut; Linux ALSA e, se nao abrir, PulseAudio (tambem atende no PipeWire); Android AAudio, agora parando
+      com o app no fundo e reabrindo sozinho quando o fluxo cai (fone/Bluetooth).
+    - Testado: autoteste OK nos quatro (som do mundo: 17 emissores para 16 instancias do Junktown), e o som gravado em .wav no Linux
+      (F3VB_AUDIO_WAV, ferramenta nova) mostra musica, sons do mapa e o pan esquerda/direita mudando.
+11. [FEITO] "Usar o seu FFmpeg pra decodificar os videos do jogo e portar pro Linux e Android".
+    - O decodificador Bink 1 do FFmpeg 6.1.1 (demuxer, video, audio DCT) portado para C++ dentro do projeto (viewer/src/bink/), sem
+      depender do FFmpeg instalado. Licenca LGPL 2.1+, com o texto e a origem de cada parte em third_party/ffmpeg-bink/.
+    - Conferido contra o proprio FFmpeg: video IDENTICO byte a byte nos 2 videos (230 e 185 quadros); audio com ~135 dB de relacao
+      sinal/erro.
+12. [FEITO] [NO APARELHO] "Na primeira vez que abrir nessas duas plataformas, esse sistema ja recompila os videos pra ela em um formato
+    novo em vez de ler no formato original que so pega em Windows".
+    - Formato novo .f3v (diferenca do quadro anterior + audio PCM). Na primeira vez a tela mostra "Preparing the intro movies (first run
+      only)..." com uma barra; ~1 s por video; fica em cache_videos/. Nas outras vezes toca direto o .f3v. Se o .mve mudar, converte de
+      novo.
+    - O video segue o relogio do audio (sincronia), limitado ao relogio do sistema (uma saida de som sem relogio nao acelera o video).
+    - No Windows continua a binkw32.dll da demo (o original); VideoNative=1 (ou "Movie player" na tela de pre-configuracao) usa o .f3v.
+    - Testado: Linux GLX e ES (convertidos e tocados), wine com o .f3v (conversao em 1,0 s + 0,9 s, 64 quadros em 4 s = 15 qps).
+    - Falta: ver no POCO F7.
+13. [FEITO] "Continue o v23 e documentacao completa":
+    - novos: docs/ANALISE_V23.md, docs/CONFERENCIA_V23.txt, docs/AUTOTESTE_*_V23.txt, third_party/ffmpeg-bink/ (licenca + origem);
+    - atualizados: CHANGELOG, README, JOGO (tela de pre-configuracao, mods, F3VB.ini, novidades), PLATAFORMAS (som, video e
+      pre-configuracao por sistema), EFEITOS_VFX (raio, modelo, tinta, luz, som), FALTA_NO_JOGO (o que entrou e o que sobra),
+      PLANO_V23 (o que sobra para o v24), LICENCAS_E_DIREITOS (FFmpeg LGPL), CODIGO_COMPLETO/CODIGO_THIRD_PARTY regerados.
+
+REGRAS DE SEMPRE
+- Testado na sandbox antes de ir para o PC; no seu PC so gravei os pacotes novos numa pasta nova (f3vb_23_zip), nada mais.
+- Nome unico de cada zip, sem sobrescrever. Documentacao em portugues; o jogo e o .ini em ingles (a tela de pre-configuracao tambem,
+  e em portugues com Language=pt).
+- Nada da demo no pacote (o .f3v e gerado na maquina de quem joga). Codigo de terceiros so com licenca compativel e creditado (FFmpeg
+  LGPL 2.1+, ver acima).

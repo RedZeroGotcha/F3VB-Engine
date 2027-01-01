@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F3VB Engine (teste Android, v22). Copie a demo original (resource.rht, data\*.grp ...) para
+     Android/data/com.f3vb.engine/files/demo/ no aparelho (pelo cabo USB / gerenciador de arquivos). Nada da demo vai no APK. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- v23.6: so Vulkan (o OpenGL ES saiu): Vulkan 1.0 obrigatorio. Texturas do mundo sempre em ASTC 4x4 (RGBA8 se o aparelho nao tiver ASTC) -->
+    <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400000" android:required="true" />
+    <uses-feature android:name="android.hardware.vulkan.level" android:version="0" android:required="true" />
+    <!-- v22.1: o log vai para Download/F3VB/logs. No Android 10 ou mais novo o app cria arquivos ali sem permissao; abaixo disso precisa desta -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <!-- v22.4.1: ler a demo de qualquer pasta do aparelho (Download, cartao SD...). Android 6..12: leitura; Android 11+: "acesso a todos
+         os arquivos" (o jogo abre a tela do sistema para a pessoa ligar; e um APK de teste, fora da Play Store) -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
+    <!-- v24.3: partida em rede por IP (o jogo so abre conexao quando a pessoa hospeda ou entra) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application android:requestLegacyExternalStorage="true" android:label="@string/app_name" android:hasCode="false" android:icon="@mipmap/ic_launcher">
+        <activity android:name="android.app.NativeActivity" android:exported="true" android:screenOrientation="sensorLandscape"
+                  android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density" android:theme="@style/F3VB">
+            <meta-data android:name="android.app.lib_name" android:value="f3vb" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

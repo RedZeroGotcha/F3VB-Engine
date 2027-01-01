@@ -1,5 +1,7 @@
+#include <cctype>
 // v20: atores (ver actor.h).
 #include "actor.h"
+#include "vb_rules.h"
 
 #include <algorithm>
 #include <cmath>
@@ -38,7 +40,24 @@ bool read_proto(const Vfs& vfs, const std::string& file, Prototype& p) {
     const std::uint32_t t = proto_type(kind);
     // o mapa cita "Critters00_TMCpl_Armstrong.CRT"; o .rht guarda "Critters00_TMCpl_Armstrong" com tipo CRT
     if (!vfs.read(stem(file), t, d) && !vfs.read_file(file, d)) return false;
-    return parse_prototype(d.data(), d.size(), kind.empty() ? "?" : kind, p);
+    if (!parse_prototype(d.data(), d.size(), kind.empty() ? "?" : kind, p)) return false;
+    // v22.4: arma de municao: o dano e o da municao (GIAM), achada pelo tipo (GIWP [1])
+    if (p.ammo_type >= 0 && p.dmg_max <= 0) {
+        static const Vfs* cached_for = nullptr;
+        static std::map<int, std::pair<int, int>> ammo;                    // tipo -> dano min/max
+        if (cached_for != &vfs) {
+            ammo.clear(); cached_for = &vfs;
+            for (const ResEntry* e : vfs.list(proto_type("AMO"))) {
+                std::vector<std::uint8_t> ad; std::string err;
+                Prototype A;
+                if (vfs.read(*e, ad, err) && parse_prototype(ad.data(), ad.size(), "AMO", A) && A.ammo_id >= 0 && A.ammo_dmg_max > 0)
+                    ammo.emplace(A.ammo_id, std::make_pair(A.ammo_dmg_min, A.ammo_dmg_max));
+            }
+        }
+        const auto it = ammo.find(p.ammo_type);
+        if (it != ammo.end()) { p.dmg_min = it->second.first; p.dmg_max = it->second.second; }
+    }
+    return true;
 }
 
 bool read_gr2_res(const Vfs& vfs, const std::string& name, std::uint32_t type, Gr2File& g) {
@@ -88,15 +107,87 @@ void unatlas_human(Scene& sc) {
 
 }  // namespace
 
+bool read_prototype(const Vfs& vfs, const std::string& file, Prototype& p) { if (!read_proto(vfs, file, p)) return false; if (p.kind == "WEA" && p.modes.empty()) f3v::vb::fill_modes(file, p); return true; }   // v22.1; v24.3: arma sem modo no arquivo
+
 const char* actor_anim_name(int a) {
-    static const char* n[AN_COUNT] = {"parado", "andar", "correr", "ataque", "dano", "morte"};
+    static const char* n[AN_COUNT] = {"parado", "andar", "correr", "ataque", "dano", "morte", "abrir",
+                                       "parado em combate", "variacao parada", "entrar em combate", "sair do combate", "pegar", "usar", "mancar", "esquiva", "panico",
+                                       "derrubado", "deitado", "levantando", "dano andando", "dano correndo", "varios golpes", "recarregar", "sacar a arma",
+                                       "guardar a arma", "arremessar", "atordoado", "espasmo", "rajada", "coronhada", "deitar", "do script", "parado em pe"};
     return a >= 0 && a < AN_COUNT ? n[a] : "?";
+}
+
+bool Actor::lying() const {
+    std::string n = clip_names[AN_IDLE];
+    for (char& c : n) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return n.find("prone") != std::string::npos;
+}
+bool Actor::load_script_clip(const Vfs& vfs, const std::string& suffix) {
+    const auto it = script_clips.find(suffix);
+    int idx = it == script_clips.end() ? -2 : it->second;
+    if (idx == -2) {
+        idx = -1;
+        if (raw_joints && !raw_joints->empty() && !anim_prefix.empty() && !parts.empty()) {
+            const std::string base = anim_prefix + (suffix.size() > 1 && suffix[0] == '_' ? suffix.substr(1) : suffix);
+            for (const std::string& cand : {base + "_01", base, base + "_02"}) {
+                Gr2File g;
+                if (!read_gr2_res(vfs, cand, RT_GR2, g)) continue;
+                std::vector<RawClip> rc;
+                raw_clips(g, *raw_joints, cand, rc);
+                if (rc.empty()) continue;
+                rc.resize(1);
+                const B3dModel none;
+                bool ok = true; int at = -1;
+                for (ActorPart& p : parts) {
+                    F3MFile f = build_model(none, cand, *raw_joints, rc, {}, nullptr, 1.0);
+                    f.meshes.clear();
+                    const std::size_t before = p.scene.clips.size();
+                    p.scene.add(std::move(f));
+                    if (p.scene.clips.size() != before + 1) { ok = false; break; }
+                    if (at < 0) at = static_cast<int>(before); else if (at != static_cast<int>(before)) ok = false;
+                }
+                if (ok && at >= 0) { idx = at; break; }
+            }
+        }
+        script_clips[suffix] = idx;
+    }
+    if (idx < 0) return false;
+    clip_index[AN_SCRIPT] = idx;
+    clip_names[AN_SCRIPT] = anim_prefix + suffix.substr(suffix[0] == '_' ? 1 : 0);
+    return true;
+}
+
+bool Actor::lie_down(float now) {
+    if (lying() || !has(AN_PRONE_IDLE)) return false;
+    if (!has(AN_STAND)) { clip_index[AN_STAND] = clip_index[AN_IDLE]; clip_names[AN_STAND] = clip_names[AN_IDLE]; }   // para voltar depois
+    clip_index[AN_IDLE] = clip_index[AN_PRONE_IDLE];
+    clip_names[AN_IDLE] = clip_names[AN_PRONE_IDLE];
+    play_then(has(AN_LAYDOWN) ? AN_LAYDOWN : AN_KNOCK, AN_IDLE, now, true);
+    return true;
+}
+bool Actor::stand_up(float now) {
+    if (!lying() || !has(AN_STAND)) return false;
+    malfunction = false;
+    clip_index[AN_IDLE] = clip_index[AN_STAND];
+    clip_names[AN_IDLE] = clip_names[AN_STAND];
+    play_then(AN_GETUP, AN_IDLE, now, true);
+    return true;
+}
+
+void Actor::play_then(int first, int then, float now, bool then_loop) {
+    if (!has(first)) { play(then, now, then_loop); queued = -1; return; }
+    play(first, now, false);
+    queued = then; queued_loop = then_loop;
 }
 
 void Actor::play(int anim, float now, bool loop) {
     if (anim < 0 || anim >= AN_COUNT) return;
+    queued = -1;                                                           // trocar a mao cancela a fila (play_then poe de novo)
     if (anim == cur_anim && loop && anim_loop) return;
-    cur_anim = anim; anim_start = now; anim_loop = loop;
+    if (blend && !door && anim != cur_anim) {                              // v23: o clipe que sai continua andando durante a mistura
+        prev_anim = cur_anim; prev_start = anim_start; prev_loop = anim_loop; prev_reverse = anim_reverse; blend_start = now;
+    }
+    cur_anim = anim; anim_start = now; anim_loop = loop; anim_reverse = false;
 }
 
 float Actor::anim_length(int anim) const {
@@ -109,22 +200,40 @@ float Actor::anim_length(int anim) const {
 bool Actor::anim_done(float now) const { return !anim_loop && now - anim_start >= anim_length(cur_anim); }
 
 void Actor::animate(float t) {
+    if (queued >= 0 && anim_done(t)) {                                     // v23.1: fila (play_then): o segundo comeca onde o primeiro acabou
+        const int q = queued; const bool ql = queued_loop;
+        const float end = anim_start + anim_length(cur_anim);
+        play(q, std::min(end, t), ql);
+    }
     // v20: a animacao repete. O Scene::evaluate segura a ULTIMA pose depois do fim do clipe (6,67 s no Idle dos humanos), e o relogio
     // do jogo ja passa disso quando o menu aparece: por isso os personagens ficavam congelados. v21: animacao por papel (andar, ataque...);
-    // as sem laco (ataque, dano, morte) param no ultimo quadro.
-    int role = cur_anim >= 0 && cur_anim < AN_COUNT && clip_index[cur_anim] >= 0 ? cur_anim : AN_IDLE;
-    const int ci = clip_index[role];
-    const bool idle = role == AN_IDLE;
-    const float local = idle ? t + phase : t - anim_start;
-    const bool loop = idle || anim_loop;
-    for (ActorPart& p : parts) {
-        if (p.scene.clips.empty() || ci < 0 || static_cast<std::size_t>(ci) >= p.scene.clips.size()) { p.scene.evaluate(-1, 0); continue; }
-        const float d = p.scene.clips[static_cast<std::size_t>(ci)].duration;
+    // as sem laco (ataque, dano, morte) param no ultimo quadro. v23: mistura com o clipe anterior por blend_len segundos.
+    auto clip_time = [&](int role, float start, bool lp, bool rev, const Scene& sc, int& ci) {
+        role = role >= 0 && role < AN_COUNT && clip_index[role] >= 0 ? role : AN_IDLE;
+        ci = clip_index[role];
+        const bool idle = role == AN_IDLE;
+        const float local = idle ? t + phase : t - start;
+        const bool loop = idle || lp;
+        if (sc.clips.empty() || ci < 0 || static_cast<std::size_t>(ci) >= sc.clips.size()) { ci = -1; return 0.f; }
+        const float d = sc.clips[static_cast<std::size_t>(ci)].duration;
         float tt = local;
         if (d > 1e-4f) {
             if (loop) { tt = std::fmod(tt, d); if (tt < 0) tt += d; }
-            else tt = std::clamp(tt, 0.f, d - 1e-4f);
+            else tt = std::clamp(rev ? d - tt : tt, 0.f, d - 1e-4f);
         } else tt = 0;
+        return tt;
+    };
+    const float w = blend_len > 1e-4f ? (t - blend_start) / blend_len : 1.f;
+    const bool mixing = blend && prev_anim >= 0 && w >= 0.f && w < 1.f;
+    const float ws = w * w * (3.f - 2.f * w);                                // entrada suave (ease in/out)
+    for (ActorPart& p : parts) {
+        int ci = -1;
+        const float tt = clip_time(cur_anim, anim_start, anim_loop, anim_reverse, p.scene, ci);
+        if (mixing) {
+            int cp = -1;
+            const float tp = clip_time(prev_anim, prev_start, prev_loop, prev_reverse, p.scene, cp);
+            if (cp != ci || std::fabs(tp - tt) > 1e-3f) { p.scene.evaluate_blend(cp, tp, ci, tt, ws); continue; }
+        }
         p.scene.evaluate(ci, tt);
     }
     if (has_weapon) weapon.scene.evaluate(-1, 0);
@@ -153,8 +262,13 @@ bool build_actor(const Vfs& vfs, const MapEntity& e, Actor& out, std::string& er
     out.yaw = e.yaw;
     auto note = [&](const std::string& s) { if (opt.log) opt.log->push_back(s); };
     Prototype P;
-    if (!read_proto(vfs, e.prototype, P)) { err = "prototipo '" + e.prototype + "' nao encontrado"; return false; }
+    if (!opt.model_override.empty()) {                                       // v22.2: so o modelo (navegador)
+        if (!vfs.find(opt.model_override, RT_MODEL)) { err = "modelo '" + opt.model_override + "' nao existe"; return false; }
+        P.model = opt.model_override; P.kind = opt.model_override.compare(0, 3, "Hum") == 0 ? "CRT" : "USE";
+        if (P.model.size() >= 5 && P.model.compare(0, 3, "DS_") == 0 && lower(P.model).find("door") != std::string::npos) P.kind = "DOR";
+    } else if (!read_proto(vfs, e.prototype, P)) { err = "prototipo '" + e.prototype + "' nao encontrado"; return false; }
     if (P.model.empty()) { err = "prototipo sem modelo"; return false; }
+    if (opt.use_weapon_override) P.weapon = opt.weapon_override;
     const bool human = P.kind == "CRT" && P.model.size() >= 4 && P.model.compare(0, 3, "Hum") == 0;
     const ActorLook* look = human && opt.look && !opt.look->empty() ? opt.look : nullptr;
     if (look && P.model.size() >= 7) {                                       // HumMNor -> HumF/HumM + Nor/Fat/Str/Wir
@@ -198,6 +312,7 @@ bool build_actor(const Vfs& vfs, const MapEntity& e, Actor& out, std::string& er
         Prototype W;
         if (read_proto(vfs, P.weapon, W) && !W.held_model.empty()) {
             held = W.held_model;
+            out.weapon_vegs = W.vegs;                                             // v23: efeitos da arma (idle / ataque)
             const std::string l = lower(held);
             weapon_class = (l.find("minigun") != std::string::npos || l.find("rocket") != std::string::npos || l.find("flame") != std::string::npos ||
                             l.find("gatling") != std::string::npos || l.find("bozar") != std::string::npos) ? "2HH" : "1H";
@@ -210,6 +325,7 @@ bool build_actor(const Vfs& vfs, const MapEntity& e, Actor& out, std::string& er
         Gr2File g;
         if (read_gr2_res(vfs, P.model, RT_SKEL, g)) raw_skeleton(g, joints);
     }
+    out.raw_joints = std::make_shared<std::vector<RawJoint>>(joints);
     // animacao parada
     std::vector<RawClip> clips;
     if (!joints.empty()) {
@@ -241,8 +357,23 @@ bool build_actor(const Vfs& vfs, const MapEntity& e, Actor& out, std::string& er
         }
     }
 
+    // v22: porta (.DOR): o modelo tem o clipe <modelo>_Open_In_01 (ex.: DS_Vault13_Doors{1}Door01_Open_In_01). Fechada = quadro 0.
+    if (clips.empty() && !joints.empty() && P.kind == "DOR") {
+        const std::string pre = lower(P.model + "_");
+        for (const ResEntry* r : vfs.list(RT_GR2)) {
+            const std::string n = lower(r->name);
+            if (n.compare(0, pre.size(), pre) == 0 && n.find("open") != std::string::npos) {
+                Gr2File g;
+                if (read_gr2_res(vfs, r->name, RT_GR2, g)) { raw_clips(g, joints, r->name, clips); if (!clips.empty()) { clips.resize(1); out.clip_name = r->name; break; } }
+            }
+        }
+        if (!clips.empty()) {
+            out.door = true; out.blend = false; out.clip_index[AN_OPEN] = 0; out.clip_names[AN_OPEN] = out.clip_name;
+            out.cur_anim = AN_OPEN; out.anim_loop = false; out.anim_reverse = !out.door_closed_at_end; out.anim_start = -1e6f;   // parada fechada
+        }
+    }
     // v21: os outros papeis (andar, correr, ataque, dano, morte), cada um com candidatos em ordem; o 1o que existir na demo vale
-    if (!clips.empty()) {
+    if (!clips.empty() && !out.door) {
         out.clip_index[AN_IDLE] = 0;
         out.clip_names[AN_IDLE] = out.clip_name;
         const std::string hl = lower(held);
@@ -261,13 +392,66 @@ bool build_actor(const Vfs& vfs, const MapEntity& e, Actor& out, std::string& er
             else c[AN_ATTACK] = {f + "Com_2HH_Gun_Burst_01", f + "Com_2HH_Gun_Shoot_01"};
             c[AN_HIT] = {f + "Com_" + w + "_DmgFr_01", f + "Com_Una_DmgFr_01"};
             c[AN_DEATH] = {f + "ProneB_Una_Death_01", f + "ProneF_Una_Death_01"};
+            // v23: os clipes que faltavam (a demo tem 93 por humano; nomes conferidos na lista de recursos, docs/ANALISE_V23.md)
+            c[AN_IDLE_COM] = {f + "Com_" + w + "_Idle_01", f + "Com_Una_Idle_01"};
+            c[AN_FIDGET] = w == "Una" ? std::vector<std::string>{f + "Def_Una_Fidget_MedSkill_01", f + "Def_Una_Fidget_Medskill_02"}
+                                      : std::vector<std::string>{f + "Def_" + w + "_Fidget_01"};
+            c[AN_TO_COM] = {f + "Def_" + w + "_to_Com_01", f + "Def_Una_to_Com_01"};
+            c[AN_TO_DEF] = {f + "Com_" + w + "_to_Def_01", f + "Com_Una_To_Def_01", f + "Com_Una_to_Def_01"};
+            c[AN_PICKUP] = {f + "Def_Una_Pickup_01", f + "Com_Una_Pickup_01"};
+            c[AN_USE] = {f + "Def_Una_Use_01"};
+            c[AN_LIMP] = {f + "Com_Una_Limp_01"};
+            c[AN_DODGE] = {f + "Com_" + w + "_Dodge_01", f + "Com_Una_Dodge_01"};
+            c[AN_PANIC] = {f + "Com_Una_PanicRun_01"};
+            // v23.1 (nomes conferidos na lista dos .grp da demo: HumM_Com_1H_Knock_ProneB_01, HumM_ProneB_1H_to_Com_01, HumM_Com_ProneB_2HH_to_Com_01...)
+            c[AN_KNOCK] = {f + "Com_" + w + "_Knock_ProneB_01", f + "Com_Una_Knock_ProneB_01"};
+            c[AN_PRONE_IDLE] = {f + "ProneB_Una_Idle_01"};
+            c[AN_GETUP] = {f + "ProneB_" + w + "_to_Com_01", f + "Com_ProneB_" + w + "_to_Com_01", f + "ProneB_Una_to_Com_01"};
+            c[AN_WALK_HIT] = {f + "Com_" + w + "_Walk_DmgFr_01", f + "Com_Una_Walk_DmgFr_01"};
+            c[AN_RUN_HIT] = {f + "Com_Una_Run_DmgFr_01"};
+            c[AN_HIT_MULT] = {f + "Com_" + w + "_DmgFrMult_01", f + "Com_Una_DmgFrMult_01"};
+            c[AN_RELOAD] = {f + "Com_" + w + "_Maintenance_01"};
+            c[AN_EQUIP] = {f + "Com_" + w + "_Equip_01", f + "Com_Una_Equip_01"};
+            c[AN_UNEQUIP] = {f + "Com_" + w + "_Unequip_01", f + "Com_Una_Unequip_01"};
+            c[AN_THROW] = {f + "Com_1H_Throw_01"};
+            c[AN_STUN] = {f + "Com_" + w + "_Stunned_01", f + "Com_Una_Stunned_01"};
+            c[AN_TWITCH] = {f + "ProneB_Una_Twitch_01"};
+            c[AN_STAND] = {f + "Def_" + w + "_Idle_01", f + "Def_Una_Idle_01"};
+            // v23.2: modos de ataque das armas (GWAM): rajada e coronhada da classe da arma (HumM_Com_1H_Gun_Burst_01, _2HH_Gun_Burst_01, _1H_Gun_Butt_01)
+            out.anim_prefix = f;
+            c[AN_BURST] = {f + "Com_" + w + "_Gun_Burst_01"};
+            c[AN_BUTT] = {f + "Com_" + w + "_Gun_Butt_01", f + "Com_1H_Gun_Butt_01"};
         } else {
             const std::string m = P.model + "_";
+            out.anim_prefix = m;
             c[AN_WALK] = {m + "Com_Una_Walk_01", m + "Def_Una_Walk_01"};
             c[AN_RUN] = {m + "Com_Una_Run_01", m + "Com_Una_Walk_02", m + "Com_Una_Walk_01"};
             c[AN_ATTACK] = {m + "Com_Una_Attack1_01", m + "Com_Una_Attack_01", m + "Com_Una_Bite_01"};
             c[AN_HIT] = {m + "Com_Una_DmgFr_01"};
             c[AN_DEATH] = {m + "ProneB_Una_Death_01", m + "ProneF_Una_Death_01", m + "Com_Una_Death_01"};
+            c[AN_IDLE_COM] = {m + "Com_Una_Idle_01"};
+            c[AN_FIDGET] = {m + "Def_Una_Fidget_01", m + "Com_Una_Fidget_01"};
+            c[AN_DODGE] = {m + "Com_Una_Dodge_01"};
+            // v23.1: as criaturas tambem tem queda, deitado, levantar, mancar e usar (CR_Dog_Com_Una_Knock_ProneB_01, CR_Dog_Com_Una_Limp_01...)
+            c[AN_KNOCK] = {m + "Com_Una_Knock_ProneB_01", m + "Com_1H_Knock_ProneB_01"};
+            c[AN_PRONE_IDLE] = {m + "ProneB_Una_Idle_01", m + "ProneB_Una_idle_01"};
+            c[AN_GETUP] = {m + "ProneB_Una_to_Com_01", m + "ProneB_1H_to_Com_01"};
+            c[AN_LIMP] = {m + "Com_Una_Limp_01", m + "Com_1H_Limp_01"};
+            c[AN_USE] = {m + "Def_Una_Use_01", m + "Def_1H_Use_01"};
+            c[AN_WALK_HIT] = {m + "Com_1H_Walk_DmgFr_01"};
+            c[AN_RUN_HIT] = {m + "Com_1H_Run_DmgFr_01"};
+            c[AN_HIT_MULT] = {m + "Com_Una_DmgFrMult_01", m + "Com_1H_DmgFrMult_01"};
+            c[AN_TWITCH] = {m + "ProneB_Una_Twitch_01"};
+            c[AN_LAYDOWN] = {m + "Com_Una_Laydown_ProneB_01"};
+            // v23.1: criaturas de uma mao so (o Eyebot: CR_FloatingEyebot_Com_1H_Walk_01, Def_1H_Idle_01...): sem isto ele nao andava nem atacava
+            auto add1h = [&](int role, std::initializer_list<const char*> v) { for (const char* x : v) c[role].push_back(m + x); };
+            add1h(AN_WALK, {"Def_1H_Walk_01", "Com_1H_Walk_01"}); add1h(AN_RUN, {"Com_1H_Run_01", "Def_1H_Run_01"});
+            add1h(AN_ATTACK, {"Com_1H_Attack1_01", "Com_1H_Gun_Shoot_01"}); add1h(AN_HIT, {"Com_1H_DmgFr_01"});
+            add1h(AN_IDLE_COM, {"Com_1H_Idle_01"}); add1h(AN_FIDGET, {"Def_1H_Fidget_01"}); add1h(AN_DODGE, {"Com_1H_Dodge_01"});
+            add1h(AN_TO_COM, {"Def_1H_to_Com", "Def_1H_to_Com_01"}); add1h(AN_TO_DEF, {"Com_1H_to_Def_01"});
+            add1h(AN_STUN, {"Com_1H_Stunned_01", "Com_Una_Stunned_01"}); add1h(AN_RELOAD, {"Com_1H_Maintenance", "Com_1H_Maintenance_01"});
+            add1h(AN_EQUIP, {"Com_1H_Equip_01"}); add1h(AN_UNEQUIP, {"Com_1H_Unequip_01"});
+            c[AN_STAND] = {m + "Def_1H_Idle_01", m + "Def_Una_Idle_01", m + "Com_Una_Idle_01", m + "Com_1H_Idle_01"};
         }
         for (int role = AN_WALK; role < AN_COUNT; ++role)
             for (const std::string& cand : c[role]) {
@@ -277,6 +461,18 @@ bool build_actor(const Vfs& vfs, const MapEntity& e, Actor& out, std::string& er
                 raw_clips(g, joints, cand, clips);
                 if (clips.size() > before) { clips.resize(before + 1); out.clip_index[role] = static_cast<int>(before); out.clip_names[role] = cand; break; }
             }
+    }
+
+    // v22.2: clipe escolhido pelo nome (navegador): vira o "parado"
+    if (!opt.force_clip.empty() && !joints.empty()) {
+        Gr2File g;
+        const std::size_t before = clips.size();
+        if (read_gr2_res(vfs, opt.force_clip, RT_GR2, g)) raw_clips(g, joints, opt.force_clip, clips);
+        if (clips.size() > before) {
+            clips.resize(before + 1);
+            out.clip_index[AN_IDLE] = static_cast<int>(before); out.clip_names[AN_IDLE] = out.clip_name = opt.force_clip;
+            out.door = false; out.cur_anim = AN_IDLE; out.anim_loop = true; out.anim_reverse = false; out.anim_start = 0;
+        } else note("clipe '" + opt.force_clip + "' nao serve neste esqueleto");
     }
 
     // carregador de texturas com a troca de pele e das texturas proprias das partes
@@ -294,7 +490,12 @@ bool build_actor(const Vfs& vfs, const MapEntity& e, Actor& out, std::string& er
     // corpo/modelo base
     B3dModel base;
     if (!read_b3d_res(vfs, P.model, base, err)) return false;
-    const double ms = guess_mesh_scale(base, joints);
+    // v23.2: props "v3" sem esqueleto (terminal da porta do Vault DS_Mesa_Console, carros, objetos das minas, a cabine do Supervisor):
+    // a malha crua ja esta na escala do esqueleto (1/10 do mundo, open-vanburen G3D_FORMAT_FINDINGS "Raw-path scale"); antes recebiam o
+    // fator dos modelos convertidos (100/1024) e ficavam 10x menores (o terminal sumia). Os modelos de efeito (kind FX) ficam como estavam.
+    const bool v3_prop = base.v3 && joints.size() < 2 && e.kind != "FX";
+    const bool scenery = e.kind == "DOR" || e.kind == "USE" || e.kind == "CON";   // v23.6: a regra da malha crua so vale para cenario
+    const double ms = v3_prop ? 1.0 : guess_mesh_scale(base, joints, scenery);
     ModelBuildReport rep;
     {
         ActorPart bp;
@@ -352,13 +553,21 @@ bool build_actor(const Vfs& vfs, const MapEntity& e, Actor& out, std::string& er
     // altura (pose de bind)
     out.animate(0);
     float mn[3], mx[3];
-    if (out.parts[0].scene.bounds(mn, mx)) out.height = (mx[1] - mn[1]) * out.scale;
+    if (out.parts[0].scene.bounds(mn, mx)) { out.height = (mx[1] - mn[1]) * out.scale; for (int c = 0; c < 3; ++c) { out.bmin[c] = mn[c]; out.bmax[c] = mx[c]; } }
     // fase diferente por entidade (nao ficam todos sincronizados)
     out.phase = std::fmod(std::fabs(e.pos[0] * 0.37f + e.pos[2] * 0.73f), 7.f);
     out.script = !e.script.empty() ? e.script : P.script;   // o script da instancia no mapa vale mais que o do prototipo
     out.description = P.kind + " " + P.model + " (" + std::to_string(out.parts.size()) + " parte(s)" + (out.has_weapon ? ", arma " + held : std::string()) +
                       (out.clip_name.empty() ? ", sem animacao" : ", anim " + out.clip_name) + (ms == 1.0 ? ", malha em escala 1" : "") + ")";
     return true;
+}
+
+std::vector<std::string> list_model_clips(const Vfs& vfs, const std::string& model) {
+    std::vector<std::string> out;
+    const std::string pre = lower(model.compare(0, 3, "Hum") == 0 && model.size() >= 4 ? model.substr(0, 4) + "_" : model + "_");
+    for (const ResEntry* r : vfs.list(RT_GR2)) { const std::string n = lower(r->name); if (n.compare(0, pre.size(), pre) == 0) out.push_back(r->name); }
+    std::sort(out.begin(), out.end());
+    return out;
 }
 
 }  // namespace f3v

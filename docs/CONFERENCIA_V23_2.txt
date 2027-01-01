@@ -1,0 +1,97 @@
+F3VB Engine v23.2 - CONFERENCIA (o que foi pedido para o v23.2 e o que foi feito, item por item)
+=====================================================================================================
+Pedidos: 19/11 21:12 (5 imagens da porta do Vault abrindo, com o terminal), 20/11 14:09 (lista do v23.2) e 20/11 19:04
+("Finalize tudo que faltou ainda e deixe o v23.2 com gameplay e documentacao completos!"). Plano: docs/PLANO_V23_2.md.
+Legenda: [FEITO] = feito e testado aqui; [PARCIAL] = parte feita (o que falta esta escrito); [NAO] = nao feito (motivo);
+[NO APARELHO] = feito e testado aqui, falta a sua confirmacao no PC/celular.
+
+TESTES DOS BINARIOS FINAIS DO v23.2
+- Autoteste completo (132 itens cada) nas 6 combinacoes, com os binarios finais: TODOS "TUDO OK (0 falhas)".
+    Linux  OpenGL 4.6 (Mesa, contexto 4.5)        docs/AUTOTESTE_LINUX_GL46_V23_2.txt
+    Linux  OpenGL ES 3.2 (o caminho do Android)   docs/AUTOTESTE_LINUX_GLES32_V23_2.txt
+    Linux  Vulkan                                 docs/AUTOTESTE_LINUX_VULKAN_V23_2.txt
+    Windows (wine) OpenGL 4.6                     docs/AUTOTESTE_WINE_GL46_V23_2.txt
+    Windows (wine) Vulkan                         docs/AUTOTESTE_WINE_VULKAN_V23_2.txt
+    Windows (wine) Direct3D 12 (vkd3d)            docs/AUTOTESTE_WINE_D3D12_V23_2.txt
+  Itens novos no v23.2 (eram 104 no v23.1): modos de ataque e textos do F3.exe, janelas/barris/caes/lanca-chamas/prateleira do
+  Junktown, porta do Vault na mesa + terminal (3 prints), portas do Supervisor e do elevador, Spelunking (coiotes e radescorpioes),
+  morte do jogador (6 itens). Todo evento com script tem print do antes e do depois, e eu olhei cada print.
+- Testes de unidade: test_world (os 38 mapas com os scripts de verdade, 0 erros da VM), test_core, test_f3map, test_v12, test_v20,
+  test_v21, test_v23, test_v23_1 (45 ok), test_script, test_ui, test_vfx, test_walk, test_ragdoll, test_bink: todos OK.
+  F3VBCheck --tudo: RESULTADO OK.
+- Android: os 52 fontes da libf3vb.so compilados como Android e linkados com --no-undefined: OK. APK: versionCode 27, 0.23.2.
+- Windows: F3VB.exe, F3VBCheck.exe, F3VBMapViewer.exe, F3VBUiPreview.exe sem NENHUM aviso de compilacao (-Wall -Wextra).
+- AppImage (F3VB_Engine-v23.2-x86_64.AppImage): --check na demo = RESULTADO OK.
+- Sem dados do jogo no projeto (scripts/verificar_sem_assets.py: OK).
+- O que NAO deu para testar aqui: placa de video de verdade (aqui e llvmpipe), controle de verdade, o seu POCO F7, e comparar lado a
+  lado com o jogo original rodando (so tenho os seus prints/video).
+
+=====================================================================================================
+PARTE 1 - PEDIDO DE 19/11 21:12 (as 5 imagens da porta do Vault abrindo, com o terminal)
+ 1. [FEITO] Porta grande do Vault na mesa (DS_Mesa_VEntrance, entidade #27 do Junktown). Antes a engrenagem nao aparecia (o buraco
+    ficava escuro). Causa: os modelos v3 sem esqueleto ja vem na escala do mundo (ANALISE_V23_2 sec. 6). Agora: fechada no comeco,
+    abrindo com a engrenagem rolando para a esquerda (clipe DS_Mesa_VEntrance_Open_In_01, 11,67 s), aberta no fim, com o som
+    DS_Mesa_VEntrance_Open. Prints do autoteste: 6_porta_vault_fechada / 6_porta_vault_abrindo / 6_porta_vault_aberta (olhados).
+ 2. [FEITO] O terminal ao lado (DS_Mesa_Console, script 00_Tutorial_Vault_Door_Console): aparece (antes ficava minusculo), fica ciano
+    com o mouse em cima (como no video) e o script dele abre a porta (A_PlayAnim(porta, 514)).
+ 3. [PARCIAL] Colisao da porta: a porta nao bloqueia o caminho (nenhuma porta do F3VB bloqueia ainda; o caminho e a grade .col do
+    mapa). A viagem Junktown -> Vault pelo gatilho funciona (autoteste "viagem"). Fica em docs/FALTA_NO_JOGO.md.
+
+PARTE 2 - LISTA DE 20/11 14:09
+ 1. [FEITO] Mensagens do registro: os textos do F3.exe no lugar dos inventados. "Reload!", "Out of ammo for this weapon.",
+    "You begin to sneak." / "You stop sneaking.", "Targeted attack on entity." / "Targeted attack on floor.",
+    "You start to attack yourself, but think better of it.", "You talk to yourself, but recieve no answer." (com o erro de
+    grafia do original), "You have died.". Os inventados ("Reloaded:", "Out of ammo.", "Sneaking") sairam. Autoteste: "-Reload!" e o
+    Sneak conferidos no registro.
+ 2. [FEITO] Modos de ataque BURST / TARGETED / AP: lidos do GWAM de cada arma (ANALISE_V23_2 sec. 2). A barra mostra o modo e o AP
+    como no print ("BURST" / "AP18" na 9mm Machine Pistol), o icone do tiro mirado e o da recarga; clique direito no botao da arma
+    troca o modo (SINGLE -> TARGETED -> BURST -> RELOAD). Rajada = N balas; RELOAD recarrega e escreve "-Reload!".
+ 3. [FEITO] Junktown, 15 janelas: sao 14 na demo com o script 00_Shattering_Window (13 de vidro de predio + o vidro do barraco
+    Shack02, que tem vida 1). Todas viram alvo; o tiro quebra o vidro (FX_GlassShatterMedium_01) e o script a destroi 1,5 s depois.
+    Autoteste: "objetos que quebram no Junktown: 20 de 20" e o print 7_barril_explodiu (janela + barril).
+ 4. [FEITO] Junktown, 6 barris (00_Exploding_Barrels): o tiro explode (fx_explosionnormallarge_01) e o script troca o modelo
+    (SetModel -> Busted_Barrel) e o mata (A_Kill). Prints 7_barril_antes / explodiu / depois.
+ 5. [FEITO] Junktown, 4 caes (00_Animals_Dog_Stray01): passeiam, deitam (A_PlayAnim 271 -> 487) e levantam (488) pelo script.
+ 6. [FEITO] Insurgente com lanca-chamas: o efeito do disparo e o do modo da arma no GWAM (FX_FlamerConeLarge_01); chama desenhada.
+ 7. [FEITO] Spelunking, 21 coiotes: estudados no script (ANALISE_V23_2 sec. 7). Passeiam (A_Wander); sao WARY com o jogador (nao
+    atacam sozinhos, como manda o OnCreate deles); apanhando, revidam. Corrigido: a mensagem de percepcao os deixava parados para
+    sempre (estado 5 sem tratador).
+ 8. [FEITO] Spelunking, 16 radescorpioes: passeiam; neutros; apanhando revidam (o OnAttacked do script os torna inimigos pelo
+    esquadrao). ACHADO: o .CRT da demo usa o modelo humano HumFWir - nao existe modelo de radescorpiao na demo. Por isso eles
+    aparecem como mulheres; no original tambem.
+ 9. [FEITO] Vault, porta do Supervisor (Overseer_Door01VaultOverseer_000): sem script e SEM o clipe de abrir nos dados da demo; no
+    original ela tambem nao abre. Montada e fechada (print 6_porta_supervisor_fechada).
+10. [FEITO] Vault, porta do elevador (Elevator_door01Vault13_000): sem script, com clipe; o clique abre (prints
+    6_porta_elevador_fechada / 6_porta_elevador_aberta).
+11. [FEITO] Morte do jogador ("You have died" com o boneco em pe): agora o corpo cai (Knock -> ProneB_Una_Death), o registro mostra
+    "-You have died.", os bichos param, e em 4 s abre a caixa "You have died." com DONE (volta ao menu). Testado morrendo de verdade
+    (os bichos do Spelunking matam o jogador enquanto ele anda em modo de ataque). Prints 8_morte_jogador / 8_morte_caixa.
+    [NO APARELHO] o caso exato do seu print (nascer com --pos no meio do tiroteio) nao se repetiu aqui; confira no PC.
+12. [FEITO] "OBRIGATORIO ver se o Open-vanburen fixou ... entidades e scripts": procurei no world.cpp dele cada entidade da demo.
+    A tabela da comparacao esta em docs/ANALISE_V23_2.md sec. 11. Trazido dele (MIT, adaptado): OnOpen/OnClose dos containers, "o motor revida pela criatura com script que virou inimiga", e os caes fora da percepcao (agora
+    todos os 00_Animals_*). O que ele NAO tinha e foi estudado do zero: a tabela de animacoes do F3.exe (ele chuta 5 numeros), o GWAM,
+    o ClearActions (ele tem o mesmo erro), janelas/barris como alvo, a Percepcao 0, os coiotes/radescorpioes.
+13. [FEITO] "Se esforce de verdade, teste o jogo o maximo que puder": autoteste com 132 itens nas 6 combinacoes, prints de cada
+    evento olhados, testes de unidade, F3VBCheck --tudo, Android, Windows sem avisos.
+
+PARTE 3 - ITENS DO PLANO (docs/PLANO_V23_2.md) QUE NAO ESTAVAM NA LISTA
+ A. Porta do Vault + terminal: [FEITO] (parte 1). Colisao: [PARCIAL] (parte 1, item 3).
+ B. Textos do registro: [FEITO]. "Linha vermelha no registro" (havia uma linha vermelha no print): [NAO] - nao estudei no v23.2 (um print so
+    nao diz qual mensagem e nem quando o original usa vermelho). Fica em FALTA_NO_JOGO.
+ C. Modos de ataque: [FEITO].
+ D. Varredura das entidades com script: [FEITO] Junktown, Vault, Spelunking (todas as entidades com script da demo estao no
+    autoteste; o vagao do menu ja era conferido desde o v20).
+ E. Pendencias antigas:
+    - morte do jogador: [FEITO];
+    - ordenar o inventario: [FEITO] (SORT WEIGHT ordenava pelo nome; agora pelo peso);
+    - soltar item no chao: [NAO] (precisa criar entidade de item no mapa; fica para o proximo);
+    - mapa da area (AreaMap.int): [NAO] (fica para o proximo);
+    - tamanho do fogo do carro/tocha: [NAO] (precisa de um print do original para medir);
+    - Metal (macOS/iOS): [NAO] (combinado para depois).
+
+PARTE 4 - CORRECOES ACHADAS TESTANDO (nao estavam pedidas)
+ - ClearActions apagava o que o script tinha acabado de pedir no mesmo quadro (janelas e barris nunca reagiam).
+ - Global CleanupJunktown: e fiel (voltando do Vault o Junktown fica vazio, como no original); documentado.
+ - Janela atacada recebia a mensagem de percepcao e o tratador limpava a fila: quem tem Percepcao 0 nao percebe.
+ - Guardar a arma deixava o desenho dela no botao da barra.
+ - O jogador nao tinha esquadrao (0): o OnAttacked dos bichos nunca o fazia inimigo (HIPOTESE: esquadrao 1).

@@ -1,0 +1,65 @@
+F3VB Engine v22.3 - CONFERENCIA (o que foi pedido e o que foi feito, item por item)
+==================================================================================
+Pedidos de 12/11 e 13/11. [FEITO] = feito e testado; [PARCIAL] = parte feita (o que falta esta escrito); [NAO] = nao feito (motivo).
+Testes: Windows pelo wine (docs/AUTOTESTE_WINE_V22_3.txt: TUDO OK, 52 itens), Linux GLES (docs/AUTOTESTE_LINUX_GLES_V22_3.txt: 49 OK),
+test_core, test_v12, test_f3map, test_script, test_ui, test_v20, test_v21, test_walk, test_ragdoll, test_vfx, test_world, F3VBCheck --tudo.
+
+BUGS DO PEDIDO DE 12/11
+ 1. [FEITO] Ragdolls voando / com velocidade estranha: gravidade 9,81, amortecimento, limites de velocidade, atrito com o chao, dormir
+    depois de parar; dobradicas pelo eixo do membro. test_ragdoll: 7 prototipos x 3 animacoes = 21/21 dormindo abaixo de 0,7 m em 4 s.
+ 2. [FEITO] Comunistas que nao atacavam (a mulher da arma, os de cabelo branco): quem percebe um inimigo agora vira para ele (o
+    StateSearch deles so ataca com o alvo na frente). test_world: cada insurgente sozinho com o jogador a 15 unidades ataca.
+ 3. [PARCIAL] Jogador e Armstrong mais escuros/"envelhecidos" ao abrir de novo: no seu ultimo log as cores voltaram ao normal
+    ((96,78,69)/(110,84,82); o escuro era (74,60,51)/(49,37,34)). Nao ha cache em disco nem chave de luz no .ini, entao a causa ainda
+    nao apareceu. O jogo agora grava, a cada abertura, a foto do menu (logs\menu_<data>.bmp) e a luz dos personagens do menu no log:
+    com um log escuro e um claro da para comparar e achar.
+ 4. [FEITO] Object Browser com barra de rolagem visivel (trilho + puxador; arrastar ou clicar no trilho), nas duas listas.
+    [FEITO] Texto do log do HUD obedece ao quadro (quebra as linhas na largura e acompanha o tamanho da interface).
+    [FEITO] Texto dos botoes MAP BROWSER / OBJECT BROWSER cabe na placa (o tamanho da letra se ajusta).
+ 5. [FEITO] Camera do botao do meio nao volta mais sozinha (fica onde voce deixa; Home volta a vista do comeco).
+    [FEITO] Camera em primeira pessoa: tecla F (W A S D andam, setas/botao do meio olham). FirstPersonFOV no F3VB.ini.
+ 6. [FEITO] Presos/girando no asfalto quebrado do Junktown: altura do chao com vizinhos nas frestas da malha; o passo desvia e pula
+    o ponto do caminho quando encosta. test_walk: 8 de 300 caminhadas aleatorias travam (eram 188).
+ 7. [FEITO] Janela retangular esticada ao abrir: tamanho salvo fora da proporcao 1,25..2,4 volta ao padrao; maximizada grava so
+    "WindowMaximized" e volta maximizada.
+
+DO OPEN-VANBUREN QUE O F3VB NAO TINHA (menos o combate por turnos, como voce pediu)
+ 8. [FEITO] Telhados que somem ao entrar num predio (gatilhos de predio do mapa, kind 3; conferido no print dentro/fora do predio 2).
+ 9. [PARCIAL] Efeitos .vfx (.veg na demo): particulas e sprites FEITOS (fogo do carro como no seu print, fogueiras, poeira, nevoa, fumaca
+    do gerador; natives MapEffectSetActive/AttachVEG/GetVEGID/RemoveVEG). Raios, rastros, modelos, luzes e som dos efeitos: lidos mas
+    ainda nao desenhados (docs/EFEITOS_VFX.md). test_vfx: os 119 .veg da demo lidos, 25 de 25 efeitos do Junktown tocando.
+10. [FEITO] Janela de Container com arrastar (Container.int do original): clique/arrastar para pegar, arrastar da mochila para guardar,
+    TAKE ALL, DONE, rolagem; o que sobra fica guardado e vai para o save. Autoteste: arrastar 1 item + TAKE ALL na prateleira do Vault.
+11. [PARCIAL] Peso e resistencias no inventario: resistencias FEITAS (GIAR -> Ball/Bio/Elec/EMP/Heat/Norm; reduzem o dano no combate).
+    Peso: NAO EXISTE nos itens da demo (o GITM de 6 itens comparados e igual byte a byte fora o nome do modelo; o open-vanburen tambem
+    nao achou). Fica "-" em vez de um numero inventado.
+12. [FEITO] Sequencia do Vault: tranca da sala do gerador -> Security; computador sem energia avisa; Mechanics no gerador -> sai a fumaca,
+    gerador liga; computador ativa o suporte de vida (test_world, pelos proprios scripts).
+13. [PARCIAL] Joelhos: medi o esqueleto da mulher e do homem em cada clipe (joelho 158 graus parado nos dois; 127 x 130 no de combate):
+    iguais. No jogo nao achei a dobra errada; preciso de um print do momento em que acontece.
+14. [FEITO] Estado dos scripts no jogo salvo: variaveis de cada .amx que mudaram, marcas do mundo, efeitos do mapa, personagens (vida,
+    mortos, posicao) e containers. test_world: salvar -> carregar -> salvar da o mesmo estado (34 scripts).
+
+PEDIDO DE 13/11
+15. [FEITO] Saquear o corpo pelo inventario dele: o corpo tem a arma e a armadura que usava ("There is nothing on the body" era porque o
+    prototipo guarda a arma fora da lista de itens). Municao do Armstrong nao duplica mais. Autoteste: Armstrong 9 itens, Frank 1.
+16. [FEITO] Imagem do carro queimando: e o FX_FireExtraLarge_01.veg em (51, 0, 92). Conferido no print do jogo contra o seu.
+17. [FEITO] Logs melhores: camera 3D, efeitos (quantos, faltando, textura), containers (o que abriu/pegou/guardou), telhados, natives de
+    efeito, estado restaurado do save, foto do menu, sistema no Linux (/proc), travamento com pilha no Linux.
+18. [FEITO] Multiplataforma de verdade, com o jogo separado da janela (docs/PLATAFORMAS.md):
+    - Windows: igual (wine: TUDO OK).
+    - Linux (GLX): o jogo inteiro, testado (autoteste; imagem igual a do Windows).
+    - Linux (OpenGL ES 3 por EGL = o caminho do Android): o jogo inteiro, testado (49 OK; video/som nao por falta deles na caixa de teste).
+    - Android: o CMake do app compila o JOGO COMPLETO (platform_android.cpp: toque, voltar, teclado, AAudio, pastas). [PARCIAL] Nao ha NDK
+      nesta maquina: conferi a sintaxe com cabecalhos de teste; o primeiro APK de verdade e o seu (android/build_so.bat ou .sh).
+19. [FEITO] VM, scripts, navmesh: textos <CHARNAME> (o unico token que o F3.exe troca, achado no executavel) e a etiqueta esquecida
+    <GV_Jake> do .stf; AttachVEG/GetVEGID/RemoveVEG/MapEffectSetActive desmontados nos scripts do gerador e do Junktown e ligados;
+    percepcao vira o NPC. Navmesh: os nos NNOD continuam lidos; o caminho e o A* sobre a grade de colisao (igual ao open-vanburen).
+20. [FEITO] Verificacoes visuais: carro queimando, telhados, container, inventario, Linux GLX, Linux GLES, menu, Vault (prints no chat).
+21. [FEITO] README, CHANGELOG, PLATAFORMAS, EFEITOS_VFX, COMPARACAO_OPEN_VANBUREN, MUNDO_DOS_SCRIPTS, JOGO, LICENCAS, PLANO_V23 atualizados.
+22. [NAO] GitHub: este ambiente nao tem a sua conta do GitHub ligada. Me diga dono/repositorio e ligue o GitHub (Settings -> Connectors)
+    que eu envio o v22.3.
+
+PACOTE
+ - f3vb-starter-v22.3.zip (codigo + docs, sem nenhum arquivo do jogo; scripts/verificar_sem_assets.py) e F3VB-v22.3-x86_64.AppImage.
+ - Copiado para F:\F3VB Engine\M1\ e M1\v22-trabalho\ (nomes novos, nada sobrescrito).
